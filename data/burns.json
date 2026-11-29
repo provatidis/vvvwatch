@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastDay": "2026-11-27",
+  "lastDay": "2026-11-28",
   "sales": {
     "days": [
       {
@@ -2639,6 +2639,45 @@
         },
         "evidenceSha256": "47907b87a462cf8e4a1396d7b31d230964c73bfe52a09e65bebf0d668fa388af",
         "fundingEvidenceSha256": "59fd29b1b04db3559451425bd6a975f298720d10bfcf7474b49622b7dd23c90f"
+      },
+      {
+        "date": "2026-11-28",
+        "fromBlock": 63168122,
+        "toBlock": 63600121,
+        "blockHash": "0x6bedb8e570444686a99a7739281f344018f41417d6232c0ae14162c7a1c735f9",
+        "pro": 3052,
+        "proplus": 285,
+        "max": 59,
+        "credits": 3593,
+        "unknown": 0,
+        "estimatedUsd": 445416,
+        "burnUsdc": 26084,
+        "confirmedBurnEvents": 6989,
+        "unknownReasons": {},
+        "examples": {
+          "pro": "0x73e7d743e1b3a057fb89cd491d65cecfdc947f3a4ec87c80d9e6a9e570c0fec1",
+          "credits": "0x487d083b914cc70be5832767deeb711683fc4cdf70eb2c829ba47688e62133c0",
+          "proplus": "0xd4d263602d180a27dfeeea902ffe3246f9323d329a0fcdb7ae2aa14eed931463",
+          "max": "0x4cb06308446f3ec6b60b48995d95d214d1f7740aaa62e8074482b6f7d5d22e02"
+        },
+        "unpairedPoolBurns": 0,
+        "burnSales": 994.5530508289754,
+        "burnMonthly": 0,
+        "burnOther": 0.912652801764904,
+        "burnTx": 6992,
+        "raw": {
+          "salesVvv": "994553050828975406606",
+          "monthlyVvv": "0",
+          "otherVvv": "912652801764904040",
+          "recognizedUsdc": "26396402500",
+          "unknownUsdc": "0",
+          "balanceChangeVvv": "995465703630740310646",
+          "openingUsdc": "83948545596",
+          "incomingUsdc": "0",
+          "closingUsdc": "57552143096"
+        },
+        "evidenceSha256": "3fafaeec18f0ecbcb40075be413d33618dd42041582abdfb506839b83cf5756f",
+        "fundingEvidenceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       }
     ],
     "reference": {
@@ -3801,8 +3840,8 @@
     }
   },
   "buybacks": {
-    "asOf": "2026-11-27",
-    "endBlock": 63168121,
+    "asOf": "2026-11-28",
+    "endBlock": 63600121,
     "cycles": [
       {
         "date": "2026-06-08",

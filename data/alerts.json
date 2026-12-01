@@ -14,8 +14,8 @@
       "incident": null
     },
     "exits": {
-      "state": "watch",
-      "incident": "check-exits-2026-11-23"
+      "state": "healthy",
+      "incident": null
     },
     "diem": {
       "state": "healthy",
@@ -34,7 +34,8 @@
         "2026-11-26": false,
         "2026-11-27": false,
         "2026-11-28": false,
-        "2026-11-29": false
+        "2026-11-29": false,
+        "2026-11-30": false
       }
     },
     "trackedSafes": {
@@ -43,15 +44,15 @@
     }
   },
   "cursors": {
-    "monthly": "2026-11-29",
-    "rules": "2026-11-29",
+    "monthly": "2026-11-30",
+    "rules": "2026-11-30",
     "evidenceFrom": "2026-11-22"
   },
   "issues": {
     "check-exits-2026-11-23": {
-      "title": "Staking exits · Watch",
-      "body": "666,895 VVV entered cooldown in seven days, equal to 2.1% of ending staked supply.\n\nCompleted UTC day: 2026-11-29.\n\nThe bot closes this issue when a fresh reading shows VVV entering cooldown over seven days at 1.5% or less of ending staked supply.",
-      "open": true
+      "title": "Staking exits · Recovered",
+      "body": "146,199 VVV entered cooldown in seven days, equal to 0.4% of ending staked supply.\n\nCompleted UTC day: 2026-11-30.\n\nThe bot closes this issue when a fresh reading shows VVV entering cooldown over seven days at 1.5% or less of ending staked supply.",
+      "open": false
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastDay": "2026-11-30",
+  "lastDay": "2026-12-02",
   "sales": {
     "days": [
       {
@@ -2756,6 +2756,87 @@
         },
         "evidenceSha256": "89247fad59733f2daf32d7e76ebf960a53e8b60a1829ca68f9d5dd059a9dc0f8",
         "fundingEvidenceSha256": "0eae4e1f6690bf184bf633540e31fb792db682238cb9dad8c2c339c853cd673d"
+      },
+      {
+        "date": "2026-12-01",
+        "fromBlock": 64464122,
+        "toBlock": 64896121,
+        "blockHash": "0xbf3d6f48bfccb9c53cb8917cb33037b143c4def2748715f9cd1fbdec2c4fa4fb",
+        "pro": 3151,
+        "proplus": 234,
+        "max": 42,
+        "credits": 4689,
+        "unknown": 1,
+        "estimatedUsd": 549930,
+        "burnUsdc": 31337,
+        "confirmedBurnEvents": 8116,
+        "unknownReasons": {
+          "unrecognizedAmount": 1
+        },
+        "examples": {
+          "pro": "0x4443b28df4d01aa35b3fc721dcf60713d0d46a18e6417a1764827dd74711da80",
+          "max": "0xa001e504196a015c75fee4aed13be82e7ad1c7bc0378cbb33e7bcae818d9c101",
+          "credits": "0xae9d298d2f2cbc42756a7559615da5c4c03d47189ef17b8e9ccd76ba5a97f18e",
+          "proplus": "0xfb0020975166bff64d15222baa2550612d872e55608dc51b680db6050e758a5e",
+          "unrecognizedAmount": "0x9f2d3d62e55b898a430a70725d2c4deab034fe116b761ac66eb06c35fbea2daa"
+        },
+        "unpairedPoolBurns": 1,
+        "burnSales": 1238.9633873533248,
+        "burnMonthly": 0,
+        "burnOther": 4.274050769267337,
+        "burnTx": 8119,
+        "raw": {
+          "salesVvv": "1238963387353324900632",
+          "monthlyVvv": "0",
+          "otherVvv": "4274050769267336769",
+          "recognizedUsdc": "31724420000",
+          "unknownUsdc": "100000000",
+          "balanceChangeVvv": "1243237438122592237401",
+          "openingUsdc": "76999080596",
+          "incomingUsdc": "0",
+          "closingUsdc": "45174660596"
+        },
+        "evidenceSha256": "5deb2808ca08e43638d3c689dbdb897402a13db24e15b9540bed2f7a10453c13",
+        "fundingEvidenceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "date": "2026-12-02",
+        "fromBlock": 64896122,
+        "toBlock": 65328121,
+        "blockHash": "0x4aad7ea0c67173dd9ff4ab12531b0d64e7f6b03ce5118933c95219d273d60ee2",
+        "pro": 3352,
+        "proplus": 261,
+        "max": 41,
+        "credits": 3610,
+        "unknown": 0,
+        "estimatedUsd": 447284,
+        "burnUsdc": 26469,
+        "confirmedBurnEvents": 7264,
+        "unknownReasons": {},
+        "examples": {
+          "pro": "0x2f3dcc00503235ee2bbe82920cc495176243d94606b2b5481c71e366c1d06029",
+          "credits": "0x270fcb114ff444fad930c12368f7e12f02a8a4eb06fd6e08dc653e9ebcf27628",
+          "proplus": "0x4e342db45ed4a6a12f05fbe41d5cf28f7a1b3859049c9147062d69aba0f10dd2",
+          "max": "0x9b71e876f21220d268fe1d8e391774ed57b2d5d937b0971eafb112026877b32b"
+        },
+        "unpairedPoolBurns": 0,
+        "burnSales": 1083.2840337032487,
+        "burnMonthly": 0,
+        "burnOther": 0.4823808755747621,
+        "burnTx": 7267,
+        "raw": {
+          "salesVvv": "1083284033703248732931",
+          "monthlyVvv": "0",
+          "otherVvv": "482380875574762085",
+          "recognizedUsdc": "26784842500",
+          "unknownUsdc": "0",
+          "balanceChangeVvv": "1083766414578823495016",
+          "openingUsdc": "45174660596",
+          "incomingUsdc": "75000000000",
+          "closingUsdc": "93389818096"
+        },
+        "evidenceSha256": "44dfcf934cffde23a5ece4ebd70931e65616e65f3ef9a4d3d620e365b69b843b",
+        "fundingEvidenceSha256": "190a030de6ec9de9bd014a8a903ec272dc9d0a96c9a67c507c2219f1f067b4d8"
       }
     ],
     "reference": {
@@ -3918,8 +3999,8 @@
     }
   },
   "buybacks": {
-    "asOf": "2026-11-30",
-    "endBlock": 64464121,
+    "asOf": "2026-12-02",
+    "endBlock": 65328121,
     "cycles": [
       {
         "date": "2026-06-08",

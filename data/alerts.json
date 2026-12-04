@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "states": {
     "cover": {
-      "state": "alert",
+      "state": "watch",
       "incident": null
     },
     "sales": {
@@ -37,7 +37,8 @@
         "2026-11-29": false,
         "2026-11-30": false,
         "2026-12-01": false,
-        "2026-12-02": false
+        "2026-12-02": false,
+        "2026-12-03": false
       }
     },
     "trackedSafes": {
@@ -46,8 +47,8 @@
     }
   },
   "cursors": {
-    "monthly": "2026-12-02",
-    "rules": "2026-12-02",
+    "monthly": "2026-12-03",
+    "rules": "2026-12-03",
     "evidenceFrom": "2026-11-22"
   },
   "issues": {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T21:25:17.179Z",
+  "generatedAt": "2026-12-07T21:46:37.796Z",
   "lastDay": "2026-12-06",
   "source": {
     "name": "Base mainnet · finalized UTC closing blocks",
@@ -18,8 +18,8 @@
   },
   "coverage": {
     "firstClosingCheckpoint": "2026-07-17",
-    "verifiedFlowDays": 76,
-    "verifiedAuditDays": 78
+    "verifiedFlowDays": 77,
+    "verifiedAuditDays": 79
   },
   "days": [
     {
@@ -2219,16 +2219,20 @@
         "vvvOwner": "0x321b7ff75154472b18edb199033ff4d116f340ff",
         "diemCooldown": 86400
       },
-      "mintVenice": null,
-      "mintStakers": null,
-      "mintOther": null,
-      "stakedIn": null,
-      "exitsStarted": null,
-      "exitsFinalized": null,
-      "diemMinted": null,
-      "diemBurned": null,
-      "unexpectedMints": null,
-      "flowsVerified": false
+      "mintVenice": 420.7915716421286,
+      "mintStakers": 7800.098839316775,
+      "mintOther": 0,
+      "stakedIn": 51227.26544167251,
+      "exitsStarted": 7018.461303073034,
+      "exitsFinalized": 2034.6719061043611,
+      "diemMinted": 18.952068868584693,
+      "diemBurned": 54.79758499034961,
+      "unexpectedMints": [],
+      "flowsVerified": true,
+      "ruleEvents": [],
+      "externalOutflow": 0,
+      "largeOutflows": [],
+      "auditVerified": true
     },
     {
       "date": "2026-08-20",
@@ -10411,5 +10415,5 @@
       "sourceUrl": "https://venice.ai/blog/tokenomics-update-credit-burns-and-diem-supply-expansion"
     }
   ],
-  "repairCursor": "2026-08-18"
+  "repairCursor": "2026-08-19"
 }

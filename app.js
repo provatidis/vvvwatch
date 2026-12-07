@@ -1,7 +1,8 @@
 import { holderSummary } from './lib/holders.js';
 import { money, utcMidnight } from './lib/format.js';
 import { drawGauge, overviewFragments } from './lib/overview.js';
-import { calcResult, empty, ledgerWindow, sectionFragments } from './lib/sections.js';
+import { buybackPanel, calcResult, empty, ledgerWindow, sectionFragments } from './lib/sections.js';
+import { burnNotice, buybackCutoff, createBurnWatch } from './lib/intraday-view.js';
 
 const $ = id => document.getElementById(id);
 
@@ -111,15 +112,45 @@ function render(s) {
   wireCalculator(s);
 }
 
+const notice = $('intraday-notice');
+const watch = createBurnWatch({
+  afterBlock: Number(notice.dataset.afterBlock) || 0,
+  show(events, unavailable) {
+    const markup = burnNotice(events, unavailable);
+    fill({'intraday-notice': markup});
+    notice.hidden = !markup;
+    const jump = $('intraday-jump');
+    jump.hidden = !events.length;
+    jump.textContent = events.length > 1 ? 'New finalized burns ↓' : 'New finalized burn ↓';
+  },
+  async refreshLedger(currentBlock) {
+    const snapshot = await fetchSnapshot();
+    if (buybackCutoff(snapshot) < currentBlock || !Array.isArray(snapshot.buybacks?.cycles)) return;
+    fill({'buyback-panel':buybackPanel(snapshot)});
+    return snapshot;
+  }
+});
+
+function checkWhenVisible() {
+  if (!document.hidden) void watch.check();
+}
+
+async function fetchSnapshot() {
+  const response = await fetch('./data/latest.json', {cache:'no-cache'});
+  if (!response.ok) throw new Error(`Snapshot HTTP ${response.status}`);
+  const snapshot = await response.json();
+  if (snapshot.schemaVersion !== 1 || !Number.isFinite(utcMidnight(snapshot.lastDay))) throw new Error('Unsupported snapshot');
+  return snapshot;
+}
+
 async function load() {
   const initialHash = location.hash;
   $('error').hidden=true;
   try {
-    const response=await fetch('./data/latest.json',{cache:'no-cache'});
-    if (!response.ok) throw new Error(`Snapshot HTTP ${response.status}`);
-    const s=await response.json();
-    if (s.schemaVersion!==1 || !Number.isFinite(utcMidnight(s.lastDay))) throw new Error('Unsupported snapshot');
+    const s = await fetchSnapshot();
     render(s);
+    watch.acceptLedger(s);
+    if (!Number(notice.dataset.afterBlock)) checkWhenVisible();
     // The holder panels above the ledger can move it past the browser's initial anchor.
     if (initialHash === location.hash && ['#ledger', '#ledger-90'].includes(initialHash)) {
       $(initialHash.slice(1)).scrollIntoView({behavior:'instant'});
@@ -143,4 +174,8 @@ async function load() {
 theme();
 selectLedgerFromUrl(true);
 window.addEventListener('hashchange', () => selectLedgerFromUrl());
+document.addEventListener('visibilitychange', checkWhenVisible);
+window.addEventListener('pageshow', event => { if (event.persisted) checkWhenVisible(); });
+window.setInterval(checkWhenVisible, 60_000);
+checkWhenVisible();
 load();

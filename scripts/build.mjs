@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dataFile } from './files.mjs';
 import { overviewFragments } from '../lib/overview.js';
 import { gradingTable } from '../lib/grading.js';
+import { buybackCutoff } from '../lib/intraday-view.js';
 import { ledgerWindow, sectionFragments } from '../lib/sections.js';
 
 const root = new URL('../', import.meta.url);
@@ -26,15 +27,16 @@ try {
 const fragments = {...overviewFragments(snapshot), 'check-grading': gradingTable(),
   ledger: ledgerWindow(snapshot, 30), 'ledger-90': ledgerWindow(snapshot, 90), ...sections};
 const remaining = new Set(Object.keys(fragments));
-const html = template.replace(/<!--snapshot:([\w-]+)-->[\s\S]*?<!--\/snapshot-->/g, (_, id) => {
-  if (!remaining.delete(id)) throw Error('Unexpected or repeated snapshot placeholder: ' + id);
-  return fragments[id];
-});
+const html = template.replace('__BUYBACK_END_BLOCK__', String(buybackCutoff(snapshot) || ''))
+  .replace(/<!--snapshot:([\w-]+)-->[\s\S]*?<!--\/snapshot-->/g, (_, id) => {
+    if (!remaining.delete(id)) throw Error('Unexpected or repeated snapshot placeholder: ' + id);
+    return fragments[id];
+  });
 if (remaining.size) throw Error('Missing snapshot placeholders: ' + [...remaining].join(', '));
 
 await mkdir(new URL('data/', dist), {recursive: true});
 await mkdir(new URL('lib/', dist), {recursive: true});
-for (const file of ['.nojekyll', 'CNAME', '404.html', 'styles.css', 'app.js', 'assets', 'lib/config.js', 'lib/holders.js', 'lib/burn-cover.js', 'lib/buyback-recap.js', 'lib/burn-value.js', 'lib/format.js', 'lib/overview.js', 'lib/sections.js']) {
+for (const file of ['.nojekyll', 'CNAME', '404.html', 'styles.css', 'app.js', 'assets', 'lib/config.js', 'lib/intraday-burns.js', 'lib/intraday-view.js', 'lib/holders.js', 'lib/burn-cover.js', 'lib/buyback-recap.js', 'lib/burn-value.js', 'lib/format.js', 'lib/overview.js', 'lib/sections.js']) {
   await cp(new URL(file, root), new URL(file, dist), {recursive: true});
 }
 await writeFile(new URL('data/latest.json', dist), snapshotJSON);

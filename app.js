@@ -2,7 +2,7 @@ import { holderSummary } from './lib/holders.js';
 import { money, utcMidnight } from './lib/format.js';
 import { drawGauge, overviewFragments } from './lib/overview.js';
 import { buybackPanel, calcResult, empty, ledgerWindow, sectionFragments } from './lib/sections.js';
-import { burnNotice, buybackCutoff, createBurnWatch } from './lib/intraday-view.js';
+import { POLL_INTERVAL, burnNotice, buybackCutoff, createBurnWatch } from './lib/intraday-view.js';
 
 const $ = id => document.getElementById(id);
 
@@ -115,6 +115,7 @@ function render(s) {
 const notice = $('intraday-notice');
 const watch = createBurnWatch({
   afterBlock: Number(notice.dataset.afterBlock) || 0,
+  closeTime: Number(notice.dataset.closeTime) || 0,
   show(events, unavailable) {
     const markup = burnNotice(events, unavailable);
     fill({'intraday-notice': markup});
@@ -131,8 +132,8 @@ const watch = createBurnWatch({
   }
 });
 
-function checkWhenVisible() {
-  if (!document.hidden) void watch.check();
+function checkWhenVisible(options) {
+  if (!document.hidden) void watch.check(options);
 }
 
 async function fetchSnapshot() {
@@ -149,8 +150,7 @@ async function load() {
   try {
     const s = await fetchSnapshot();
     render(s);
-    watch.acceptLedger(s);
-    if (!Number(notice.dataset.afterBlock)) checkWhenVisible();
+    if (watch.acceptLedger(s)) checkWhenVisible({refresh:false});
     // The holder panels above the ledger can move it past the browser's initial anchor.
     if (initialHash === location.hash && ['#ledger', '#ledger-90'].includes(initialHash)) {
       $(initialHash.slice(1)).scrollIntoView({behavior:'instant'});
@@ -174,8 +174,8 @@ async function load() {
 theme();
 selectLedgerFromUrl(true);
 window.addEventListener('hashchange', () => selectLedgerFromUrl());
-document.addEventListener('visibilitychange', checkWhenVisible);
+document.addEventListener('visibilitychange', () => checkWhenVisible());
 window.addEventListener('pageshow', event => { if (event.persisted) checkWhenVisible(); });
-window.setInterval(checkWhenVisible, 60_000);
-checkWhenVisible();
+window.setInterval(checkWhenVisible, POLL_INTERVAL);
+checkWhenVisible({refresh:false});
 load();

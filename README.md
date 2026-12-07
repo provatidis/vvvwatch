@@ -16,7 +16,9 @@ The thresholds in [lib/config.js](lib/config.js) are editorial choices. Burn cov
 
 The build writes every section into `index.html` from the daily snapshot, so readers, crawlers and tools that don’t run JavaScript see the same figures. The 30-day and 90-day ledger links work directly in the saved page. The browser fetches the snapshot before enabling the DIEM calculator.
 
-While the dashboard is open, the buybacks section also checks Base for finalized transfers of VVV from Venice’s buyback Safe to the zero or dead address. A newly observed burn shows its token amount, UTC time and transaction link. The daily cycle ledger adds the burn-block valuation and reconciled USDC spending. Burn cover and the other daily figures continue to use completed UTC days.
+The buybacks section checks for finalized VVV transfers from Venice’s buyback Safe to the zero or dead address. Your browser checks on page load, when you return to the tab, and every five minutes while the tab is visible. It sends read-only Base requests to PublicNode (`base-rpc.publicnode.com`) and tries Nodeflare (`rpc.nodeflare.app`) if the first check fails. Each provider contacted can see your IP address and the public chain data requested.
+
+A new burn shows its token amount, UTC time and transaction link. If the last UTC close covered by both daily collectors is more than 72 hours old, the browser pauses Base requests until a fresh daily snapshot arrives. The daily ledger supplies the burn-block valuation and reconciled USDC spending. Burn cover and the other daily figures use completed UTC days.
 
 The holder valuation compares the token value on Venice’s reported circulating supply and on effective supply with estimated purchases at the latest 30-day pace. Each uses the same VVV spot quote. Venice’s API returns a count, so the snapshot records when it was read. The separate figure excluding Venice’s tracked Safes uses their verified balances at the supply close. [Venice circulating supply](https://api.venice.ai/api/v1/vvv/circulatingsupply)
 

@@ -78,3 +78,10 @@ test('rejects a wrong chain, unavailable range, removed log, failed receipt, or 
   ];
   for (const change of changes) await assert.rejects(readFinalizedBurns({afterBlock:tip-1,fetcher:fixture([log],change).fetcher}));
 });
+
+test('inconsistent snapshot blocks cannot trigger an unbounded log scan', async () => {
+  const {calls, fetcher} = fixture([], method => method === 'eth_getBlockByNumber'
+    ? {number:hex(afterBlock + 30 * CHAIN.maxLogRange + 1), hash:hash(tip), timestamp:hex(ts)} : undefined);
+  await assert.rejects(readFinalizedBurns({afterBlock, fetcher}), /catch-up range/);
+  assert.ok(calls.every(call => call.method !== 'eth_getLogs'));
+});

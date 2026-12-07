@@ -2,7 +2,7 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dataFile } from './files.mjs';
 import { overviewFragments } from '../lib/overview.js';
 import { gradingTable } from '../lib/grading.js';
-import { buybackCutoff } from '../lib/intraday-view.js';
+import { buybackCloseTime, buybackCutoff } from '../lib/intraday-view.js';
 import { ledgerWindow, sectionFragments } from '../lib/sections.js';
 
 const root = new URL('../', import.meta.url);
@@ -28,6 +28,7 @@ const fragments = {...overviewFragments(snapshot), 'check-grading': gradingTable
   ledger: ledgerWindow(snapshot, 30), 'ledger-90': ledgerWindow(snapshot, 90), ...sections};
 const remaining = new Set(Object.keys(fragments));
 const html = template.replace('__BUYBACK_END_BLOCK__', String(buybackCutoff(snapshot) || ''))
+  .replace('__BUYBACK_CLOSE_TIME__', String(buybackCloseTime(snapshot) || ''))
   .replace(/<!--snapshot:([\w-]+)-->[\s\S]*?<!--\/snapshot-->/g, (_, id) => {
     if (!remaining.delete(id)) throw Error('Unexpected or repeated snapshot placeholder: ' + id);
     return fragments[id];

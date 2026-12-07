@@ -19,7 +19,7 @@ test('the static build serves dated readings and escapes snapshot text in the in
   }
   const snapshot = {
     schemaVersion: 1, lastDay: '2026-02-14', evidence: {endBlock: 123456},
-    buybacks: {endBlock:123400, cycles:[]},
+    buybacks: {asOf:'2026-02-13', endBlock:123400, cycles:[]},
     supply: {history: [{date:'2026-02-14'}], effective: 1000, staked: 400,
       windows: {90: {ratio:0.375, net:75}, 30: {start:'2026-01-16',end:'2026-02-14', ratio:0.35, priorRatio:0.25, minted:100, burned:35,
         previous:{start:'2025-12-17',end:'2026-01-15', minted:100, burned:25}}}},
@@ -33,7 +33,8 @@ test('the static build serves dated readings and escapes snapshot text in the in
   const html = await readFile(join(dir, 'dist/index.html'), 'utf8');
   assert.match(html, /14 Feb 2026 UTC/);
   assert.match(html, /data-after-block="123400"/);
-  assert.doesNotMatch(html, /__BUYBACK_END_BLOCK__/);
+  assert.ok(html.includes('data-close-time="' + Date.parse('2026-02-14T00:00:00Z') + '"'));
+  assert.doesNotMatch(html, /__BUYBACK_(END_BLOCK|CLOSE_TIME)__/);
   assert.match(html, /id="cover-value">37\.5%<\/strong>/);
   assert.doesNotMatch(html, /<!--\/?snapshot/);
   assert.match(html, /<summary>How the checks are graded<\/summary>/);

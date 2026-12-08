@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastDay": "2026-12-06",
+  "lastDay": "2026-12-07",
   "sales": {
     "days": [
       {
@@ -2999,6 +2999,45 @@
         },
         "evidenceSha256": "6c585051eed23b2a014fe68ee2a78d06bc0183c8821ddd6c15146b6daba5307d",
         "fundingEvidenceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "date": "2026-12-07",
+        "fromBlock": 67056122,
+        "toBlock": 67488121,
+        "blockHash": "0xffb32a83c68c96cf6e096aa8fbb4be36a4b8382809ee133907681533a14c19cf",
+        "pro": 3232,
+        "proplus": 264,
+        "max": 29,
+        "credits": 4759,
+        "unknown": 0,
+        "estimatedUsd": 557828,
+        "burnUsdc": 31869,
+        "confirmedBurnEvents": 8284,
+        "unknownReasons": {},
+        "examples": {
+          "pro": "0x608dd06cf34154ae3a58e5cad87f0fda3b94598af2b2cd11a377bbfce992cb05",
+          "proplus": "0x1a0e95b2a861645b26fe115e398ac24bb37f16d04cdf21ab5f52fc01309df0a9",
+          "credits": "0x8addac591d22876add7daad01b2618965c996e98a369e743453af8851019ac7a",
+          "max": "0xdc6ce9d1fe3109ae37382c17f0deebde90030cf48ce8d684674bef4ff2856cb3"
+        },
+        "unpairedPoolBurns": 0,
+        "burnSales": 1325.4335308036893,
+        "burnMonthly": 22126.999999999996,
+        "burnOther": 1.076487502824792,
+        "burnTx": 8287,
+        "raw": {
+          "salesVvv": "1325433530803689470032",
+          "monthlyVvv": "22127000000000000000000",
+          "otherVvv": "1076487502824792059",
+          "recognizedUsdc": "32262685000",
+          "unknownUsdc": "0",
+          "balanceChangeVvv": "23453510018306514262091",
+          "openingUsdc": "38595378096",
+          "incomingUsdc": "75000000000",
+          "closingUsdc": "81332693096"
+        },
+        "evidenceSha256": "2b72c8201887427b8514e042f26280d3e8731cd1206946da9895ba3e4b1b564c",
+        "fundingEvidenceSha256": "62b00b1036c8af74358fc94fa9e639edf5c4882c452657d218c4e6f18faec369"
       }
     ],
     "reference": {
@@ -4161,8 +4200,8 @@
     }
   },
   "buybacks": {
-    "asOf": "2026-12-06",
-    "endBlock": 67056121,
+    "asOf": "2026-12-07",
+    "endBlock": 67488121,
     "cycles": [
       {
         "date": "2026-06-08",
@@ -4446,6 +4485,56 @@
           "oracleDecimals": 8,
           "reserveWeth": "1702982800700867895608",
           "reserveVvv": "171404879105007417783664"
+        }
+      },
+      {
+        "date": "2026-12-07",
+        "timestamp": 1796661019,
+        "tx": "0xcfbb86bc9aaf7834c550174e4dd9dd44c83dba0df192ae37238e74c3f4d24301",
+        "block": 67353220,
+        "blockHash": "0xa702a79ccef6cc8f480ff9349f5b67f0491ed1e4b973108589fd2bd53054e8a3",
+        "burnedVvv": 22126.999999999996,
+        "closingVvv": 3365.2486799159055,
+        "burnVerified": true,
+        "verified": true,
+        "openingVvv": 3861.434556170702,
+        "boughtVvv": 21630.814123745204,
+        "spentUsdc": 506653.594478,
+        "otherVvv": 0,
+        "raw": {
+          "burnedVvv": "22127000000000000000000",
+          "closingVvv": "3365248679915905457764",
+          "closingUsdc": "116296829813",
+          "openingVvv": "3861434556170702036542",
+          "boughtVvv": "21630814123745203421222",
+          "otherVvv": "0",
+          "spentUsdc": "506653594478",
+          "unmatchedUsdcOut": "0",
+          "openingUsdc": "122950414291"
+        },
+        "priorTx": "0x5b4f177e555ebff42c335a4807b46bd4daee7a4833305a76f3d351cd12024fe4",
+        "fromBlock": 55231037,
+        "toBlock": 67353220,
+        "unmatchedUsdcOut": 0,
+        "fillCount": 2261,
+        "evidenceSha256": "00d1ab104e938b38c81a0a05dadf3ae5b12933f1b4733d697b3b9f899604308b",
+        "inventoryReconciled": true,
+        "source": "Safe Transaction Service transfers reconciled to VVV and USDC contract balances",
+        "valuation": {
+          "usd": 542563.5450811004,
+          "priceUsd": 24.520429569354206,
+          "block": 67353220,
+          "blockHash": "0xa702a79ccef6cc8f480ff9349f5b67f0491ed1e4b973108589fd2bd53054e8a3",
+          "asOf": "2026-12-07T16:30:19.000Z",
+          "pool": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+          "oracle": "0x71041dddad3595f9ced3dccfbe3d1f4b0a16bb70",
+          "poolUpdatedAt": "2026-12-07T16:30:12.000Z",
+          "oracleUpdatedAt": "2026-12-07T16:28:38.000Z",
+          "roundId": "55340232221128677121",
+          "ethUsdAnswer": "145684029739",
+          "oracleDecimals": 8,
+          "reserveWeth": "2202694723656124411116",
+          "reserveVvv": "130869421646722260227996"
         }
       }
     ]

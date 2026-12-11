@@ -14,8 +14,8 @@
       "incident": null
     },
     "exits": {
-      "state": "healthy",
-      "incident": null
+      "state": "watch",
+      "incident": "check-exits-2026-12-10"
     },
     "diem": {
       "state": "healthy",
@@ -44,7 +44,8 @@
         "2026-12-06": false,
         "2026-12-07": false,
         "2026-12-08": false,
-        "2026-12-09": false
+        "2026-12-09": false,
+        "2026-12-10": false
       }
     },
     "trackedSafes": {
@@ -53,8 +54,8 @@
     }
   },
   "cursors": {
-    "monthly": "2026-12-09",
-    "rules": "2026-12-09",
+    "monthly": "2026-12-10",
+    "rules": "2026-12-10",
     "evidenceFrom": "2026-11-22"
   },
   "issues": {
@@ -68,6 +69,11 @@
       "body": "22,127 VVV retired. Estimated value at the burn block was $542,564. The Safe spent 506,653.594 USDC during the cycle.\n\n[Base transaction](https://basescan.org/tx/0xcfbb86bc9aaf7834c550174e4dd9dd44c83dba0df192ae37238e74c3f4d24301)",
       "open": true,
       "once": true
+    },
+    "check-exits-2026-12-10": {
+      "title": "Staking exits · Watch",
+      "body": "502,859 VVV entered cooldown in seven days, equal to 1.6% of ending staked supply.\n\nCompleted UTC day: 2026-12-10.\n\nThe bot closes this issue when a fresh reading shows VVV entering cooldown over seven days at 1.5% or less of ending staked supply.",
+      "open": true
     }
   }
 }

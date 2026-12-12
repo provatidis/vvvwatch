@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastDay": "2026-12-10",
+  "lastDay": "2026-12-11",
   "sales": {
     "days": [
       {
@@ -3158,6 +3158,48 @@
         },
         "evidenceSha256": "e729b4359fdf504d52485522f6398f48aac98a47dd8d94e58ff7ee54f3246516",
         "fundingEvidenceSha256": "7577270ff077fa7c98ef3d023bba1c023a07f85c82a5603021e3c03166af3473"
+      },
+      {
+        "date": "2026-12-11",
+        "fromBlock": 68784122,
+        "toBlock": 69216121,
+        "blockHash": "0x35cd7cb062d6fe9fc43868b2cb992dc7289f6740f69cfdb1937c07b89f76c639",
+        "pro": 3045,
+        "proplus": 212,
+        "max": 26,
+        "credits": 8266,
+        "unknown": 1,
+        "estimatedUsd": 901026,
+        "burnUsdc": 48740,
+        "confirmedBurnEvents": 11549,
+        "unknownReasons": {
+          "unrecognizedAmount": 1
+        },
+        "examples": {
+          "pro": "0x06821eb4577899f572c9d2f9c6c477247cf76a43e74db444a5e10bfca53c51f5",
+          "credits": "0x03860111e71ad3568d22d563b23f349bc9e8c8c386afd699cc3f4f32f57f9fae",
+          "proplus": "0xdc31018ee2e8245baaa41a5c37838c6852820c2e02ced7dd1240477db19d92b9",
+          "max": "0x281a09bcf38c98ba0c9b2e65233156be103d67c469368e5100be8ea851cc6466",
+          "unrecognizedAmount": "0xabd61f340202ad3d1b64900b5cac4231e1a981297f2fe56da729704133ededa9"
+        },
+        "unpairedPoolBurns": 0,
+        "burnSales": 2210.4080310938157,
+        "burnMonthly": 0,
+        "burnOther": 1.162752977823819,
+        "burnTx": 11552,
+        "raw": {
+          "salesVvv": "2210408031093815676182",
+          "monthlyVvv": "0",
+          "otherVvv": "1162752977823819058",
+          "recognizedUsdc": "49374195000",
+          "unknownUsdc": "250000000",
+          "balanceChangeVvv": "2211570784071639495240",
+          "openingUsdc": "73072220596",
+          "incomingUsdc": "150000000000",
+          "closingUsdc": "173448025596"
+        },
+        "evidenceSha256": "692aab9122430282234dbc6979ce46371bfbe983b84e4bf2162483edceed0846",
+        "fundingEvidenceSha256": "16621da83f9480aeb6cead6b3bec9c82dd03dfd97c51a5598453805a5cf466d1"
       }
     ],
     "reference": {
@@ -4320,8 +4362,8 @@
     }
   },
   "buybacks": {
-    "asOf": "2026-12-10",
-    "endBlock": 68784121,
+    "asOf": "2026-12-11",
+    "endBlock": 69216121,
     "cycles": [
       {
         "date": "2026-06-08",

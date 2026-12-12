@@ -110,6 +110,49 @@ test('bad current data cannot close a Watch or silently reuse an old reading', (
   const recovered = planAlerts(journal, healthy);
   assert.equal(recovered.issues[id].open, false);
   assert.match(recovered.issues[id].body, /even if nobody restakes/);
+  assert.match(recovered.issues[id].body, /\[How to verify\]\(/);
+  assert.equal(recovered.issues[id].title, 'Staking exits · Below Watch line');
+});
+
+test('only the exits check closes with a neutral label', () => {
+  const reading = state => ({lastDay:end, checks:[{id:'sales', title:'Signup and credit purchases', state, text:'x'}],
+    sources:{}, buybacks:{cycles:[]}, rules:{}});
+  const opened = planAlerts(planAlerts(null, reading('healthy')), reading('watch'));
+  const id = opened.states.sales.incident;
+  assert.equal(opened.issues[id].title, 'Signup and credit purchases · Watch');
+  assert.equal(planAlerts(opened, reading('healthy')).issues[id].title, 'Signup and credit purchases · Recovered');
+});
+
+test('the unlock note needs a recorded cooldown of seven days or less', () => {
+  const rows = series();
+  const note = () => stakingExits(rows).details.at(-1);
+  assert.match(note(), /even if nobody restakes\.$/);
+  for (const row of rows.slice(-7)) row.parameters = {cooldown:604800};
+  assert.match(note(), /even if nobody restakes\. By then its cooldown is over and that VVV can be withdrawn\.$/);
+  rows.at(-3).parameters.cooldown = 1209600;
+  assert.doesNotMatch(note(), /can be withdrawn/);
+  assert.doesNotMatch(stakingExits(rows).details.join(' '), /We grade|Watch above/);
+});
+
+test('archived values at full size reconcile and reproduce the 10 Dec reading', () => {
+  const real = [
+    ['2026-12-03', 32527133.894733008, 7441.327918067954, 38667.97379328395, 26403.763793748763],
+    ['2026-12-04', 32479552.03357884, 4200.86584277489, 51782.72699694647, 44023.48496632848, 15000],
+    ['2026-12-05', 32518910.56735513, 55458.15768486683, 16099.623908572814, 10856.941903119025, 3957.086351421507],
+    ['2026-12-06', 32674601.473782904, 171388.95469918422, 15698.048271412994, 10475.452009912831, 3333.330000384712],
+    ['2026-12-07', 32654534.83930313, 2397.0884632479847, 22463.722943021625, 6424.644010180385, 10000],
+    ['2026-12-08', 32661766.25466375, 10382.918032994985, 3151.5026723743636, 2342.7392600182075, 682.72],
+    ['2026-12-09', 32673481.131853472, 16228.592747643408, 4513.715557919566, 15776.467835607596, 1212],
+    ['2026-12-10', 32311029.539824266, 26698.470783445595, 389150.0628126523, 44727.927856346214, 303309.92654306564]
+  ].map(([date, staked, stakedIn, exitsStarted, exitsFinalized, largestExit]) =>
+    ({date, flowsVerified:true, staked, stakedIn, exitsStarted, exitsFinalized, largestExit, parameters:{cooldown:604800}}));
+  const reading = stakingExits(real);
+  assert.equal(reading.value, 0.015563088218625518);
+  assert.equal(reading.text, '502,859 VVV entered cooldown in 7 days (1.56% of ending stake). With 286,755 VVV added, ' +
+    'active stake fell 216,104 VVV (0.66%). The largest request (10 Dec) made up 60.3% of exits.');
+  assert.match(reading.details.join(' '), /withdrew 134,628 VVV.*can be withdrawn\.$/);
+  real.at(-1).staked += 0.001;
+  assert.equal(stakingExits(real).value, null);
 });
 
 test('the card escapes the disclosure and older snapshots still render', () => {
@@ -119,6 +162,7 @@ test('the card escapes the disclosure and older snapshots still render', () => {
   const html = overviewFragments(data)['check-list'];
   assert.match(html, /<details><summary>History and withdrawals<\/summary>/);
   assert.match(html, /&lt;script&gt;unsafe/);
+  assert.match(html, />How to verify<\/a>/);
   assert.doesNotMatch(html, /<script>/);
   delete check.details;
   assert.doesNotMatch(overviewFragments(data)['check-list'], /History and withdrawals/);

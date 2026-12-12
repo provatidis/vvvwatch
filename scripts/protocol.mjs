@@ -145,6 +145,8 @@ export function stateRow(point, previous) {
 }
 
 export function decodeFlows(logs, row, previous) {
+  // Keep the size of the largest request, never a list of stakers.
+  let largestExit = 0n;
   const sums = {
     mintVenice: 0n,
     mintStakers: 0n,
@@ -200,6 +202,10 @@ export function decodeFlows(logs, row, previous) {
       field = stakingEvents[topic];
       const two = field === 'diemMinted' || field === 'diemBurned';
       if (log.data.length !== (two ? 130 : 66)) throw Error('Invalid ' + field + ' log');
+      if (field === 'exitsStarted') {
+        const amount = BigInt(log.data);
+        if (amount > largestExit) largestExit = amount;
+      }
     } else throw Error('Unexpected event in filtered response');
     sums[field] += BigInt('0x' + log.data.slice(-64));
   }
@@ -211,6 +217,7 @@ export function decodeFlows(logs, row, previous) {
     throw Error('DIEM logs disagree with supply on ' + row.date);
   return {
     ...Object.fromEntries(Object.entries(sums).map(([k, v]) => [k, asUnits(v)])),
+    largestExit: asUnits(largestExit),
     unexpectedMints,
     flowsVerified: true
   };

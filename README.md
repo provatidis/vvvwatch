@@ -22,6 +22,16 @@ A new burn shows its token amount, UTC time and transaction link. If the last UT
 
 The holder valuation compares the token value on Venice’s reported circulating supply and on effective supply with estimated purchases at the latest 30-day pace. Each uses the same VVV spot quote. Venice’s API returns a count, so the snapshot records when it was read. The separate figure excluding Venice’s tracked Safes uses their verified balances at the supply close. [Venice circulating supply](https://api.venice.ai/api/v1/vvv/circulatingsupply)
 
+### Staking exits
+
+The grade uses VVV entering cooldown in seven complete UTC days divided by active stake (sVVV supply) at the close. Watch starts above 1.5% and Alert above 3%. A large request can leave the window and clear a Watch without any VVV returning to stake.
+
+Active stake changes by VVV added minus cooldown starts. The collector reconciles this difference to sVVV supply in wei every day. The percentage change uses opening stake. Withdrawals return previously unstaked principal and do not reduce active stake again. The comparison uses the preceding seven days and, when all are verified, six preceding non-overlapping weeks of starts in VVV. The largest single request shows how much one event explains. It cannot identify an owner or establish a sale.
+
+To investigate a particular week, run `node scripts/verify-exits.mjs 2026-12-10` with its final UTC date, or omit the date for the latest snapshot. The audit reads two weeks of staking logs from Base and checks the archived daily balances, block hashes, UTC boundaries and flows. It groups the latest week’s starts by address in memory. It reports how much of the preceding week’s requested VVV was withdrawn by the cutoff and when the largest prior request was withdrawn, if observed. To follow the 4–10 December requests, repeat with 17 December once that day is archived.
+
+The [staking implementation](https://basescan.org/address/0xe37A7920dbc11253ac6d031C29f592f71B348DCA#code) permits one pending request per address. The audit matches a later withdrawal by address and exact amount in wei. An unmatched request may still be in cooldown or awaiting withdrawal. Later transfers and new deposits cannot reliably tell us whether the same VVV was sold or restaked. The audit reports amounts, counts and dates without addresses. The site stores no staker list and makes no visitor requests for this check.
+
 ### Vesting and unlocks
 
 VeniceStats reports the current release rate, cumulative withdrawals and projected changes to the schedule. The panel dates that observation. Its 30-day run rate assumes the reported daily rate continues. The share of gross inflow compares that rate with scheduled annual issuance divided by 365. The projected change in their combined flow holds issuance steady. [Vesting feed](https://venicestats.com/api/vesting)
@@ -40,6 +50,7 @@ The page and collectors require Node.js 22 or later and have no npm dependencies
 node --test
 node scripts/snapshot.mjs       # fetch new completed days and compose the page data
 node scripts/verify.mjs         # check the 30- and 90-day ledgers and the preceding 30 days against Base
+node scripts/verify-exits.mjs   # replay two weeks of staking and match earlier withdrawals
 node scripts/verify.mjs --vesting # replay the archived stream IDs at the same blocks
 node scripts/verify.mjs --rules # also verify historical emission receipts and adjacent rates
 node scripts/build.mjs          # package the static site into dist/

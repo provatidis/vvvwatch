@@ -47,7 +47,8 @@
         "2026-12-09": false,
         "2026-12-10": false,
         "2026-12-11": false,
-        "2026-12-12": false
+        "2026-12-12": false,
+        "2026-12-13": false
       }
     },
     "trackedSafes": {
@@ -56,8 +57,8 @@
     }
   },
   "cursors": {
-    "monthly": "2026-12-12",
-    "rules": "2026-12-12",
+    "monthly": "2026-12-13",
+    "rules": "2026-12-13",
     "evidenceFrom": "2026-11-22"
   },
   "issues": {
@@ -74,7 +75,7 @@
     },
     "check-exits-2026-12-10": {
       "title": "Staking exits · Watch",
-      "body": "518,660 VVV entered cooldown in 7 days (1.61% of ending stake), versus 124,376 VVV the week before. With 287,632 VVV added, active stake fell 231,028 VVV (0.71%). The largest request (10 Dec) made up 58.5% of exits.\n\nCompleted UTC day: 2026-12-12.\n\nExits exceeded this week’s total in 2 of the previous six weeks.\n\nSeparately, stakers withdrew 124,897 VVV this week. That VVV already left active stake when its cooldown began.\n\nA large request leaves the seven-day total a week later, even if nobody restakes. By then its cooldown is over and that VVV can be withdrawn.\n\nNeither a cooldown request nor a withdrawal proves a sale.\n\nThe bot closes this issue when a fresh reading shows VVV entering cooldown over seven days at 1.5% or less of ending staked supply.\n\n[How to verify](https://github.com/provatidis/vvvwatch#staking-exits)",
+      "body": "506,404 VVV entered cooldown in 7 days (1.56% of ending stake), versus 136,941 VVV the week before. With 243,165 VVV added, active stake fell 263,239 VVV (0.81%). The largest request (10 Dec) made up 59.9% of exits.\n\nCompleted UTC day: 2026-12-13.\n\nExits exceeded this week’s total in 2 of the previous six weeks.\n\nSeparately, stakers withdrew 144,611 VVV this week. That VVV already left active stake when its cooldown began.\n\nA large request leaves the seven-day total a week later, even if nobody restakes. By then its cooldown is over and that VVV can be withdrawn.\n\nNeither a cooldown request nor a withdrawal proves a sale.\n\nThe bot closes this issue when a fresh reading shows VVV entering cooldown over seven days at 1.5% or less of ending staked supply.\n\n[How to verify](https://github.com/provatidis/vvvwatch#staking-exits)",
       "open": true
     }
   }

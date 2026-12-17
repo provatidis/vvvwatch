@@ -32,6 +32,12 @@ To investigate a particular week, run `node scripts/verify-exits.mjs YYYY-MM-DD`
 
 The [staking implementation](https://basescan.org/address/0xe37A7920dbc11253ac6d031C29f592f71B348DCA#code) permits one pending request per address. The audit matches a later withdrawal by address and exact amount in wei. An unmatched request may still be in cooldown or awaiting withdrawal. Later transfers and new deposits cannot reliably tell us whether the same VVV was sold or restaked. The audit reports amounts, counts and dates without addresses. The site stores no staker list and makes no visitor requests for this check.
 
+### Announced emission cuts
+
+Venice sets the emission rate with a transaction from its control Safe, so an announcement is a plan until the contract shows it. `EMISSION_SCHEDULE` in `lib/config.js` holds the announced dates and rates with their source. The snapshot lists each step until the onchain rate is at or below it. A step whose day has closed without the change is labelled as not yet onchain.
+
+The holders section shows each pending step beside today’s figures. Its staking rate assumes today’s staked supply and Venice’s current share of emissions. Its burn cover divides the last 30 days’ burns by 30 days of issuance at that rate. The DIEM calculator averages the announced rates over the holding period, which starts at the last UTC close. Burn cover, the checks and the ledger use only what happened onchain.
+
 ### Vesting and unlocks
 
 VeniceStats reports the current release rate, cumulative withdrawals and projected changes to the schedule. The panel dates that observation. Its 30-day run rate assumes the reported daily rate continues. The share of gross inflow compares that rate with scheduled annual issuance divided by 365. The projected change in their combined flow holds issuance steady. [Vesting feed](https://venicestats.com/api/vesting)

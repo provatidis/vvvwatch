@@ -80,7 +80,7 @@
     "burn-0xcfbb86bc9aaf7834c550174e4dd9dd44c83dba0df192ae37238e74c3f4d24301": {
       "title": "Monthly VVV burn · 2026-12-07",
       "body": "22,127 VVV retired. Estimated value at the burn block was $542,564. The Safe spent 506,653.594 USDC during the cycle.\n\n[Base transaction](https://basescan.org/tx/0xcfbb86bc9aaf7834c550174e4dd9dd44c83dba0df192ae37238e74c3f4d24301)",
-      "open": true,
+      "open": false,
       "once": true
     },
     "check-exits-2026-12-10": {

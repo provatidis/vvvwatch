@@ -78,6 +78,7 @@ test('monthly event threshold and notice use burn value independently of spend',
   assert.match(notice.title,/value rose 21%/);
   assert.match(notice.body,/\$242/);
   assert.match(notice.body,/spent 0 USDC/);
+  assert.deepEqual([notice.open,notice.once],[false,true]);
   prior.valuation=null;
   assert.doesNotMatch(planAlerts(journal,s).issues['burn-'+burnTx].title,/rose/);
 });

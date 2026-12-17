@@ -164,6 +164,7 @@ test('rule changes after a source outage are delivered once, including same-day 
   ];
   const next = planAlerts(journal, data);
   assert.match(next.issues['rules-2026-11-23'].body, /0x1[\s\S]+0x2/);
+  assert.deepEqual([next.issues['rules-2026-11-23'].open, next.issues['rules-2026-11-23'].once], [false, true]);
   assert.deepEqual(planAlerts(next, data), next);
 });
 

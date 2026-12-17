@@ -1,3 +1,4 @@
+import { issueRequests, ownKey } from '../lib/issue-delivery.js';
 import { dataFile, readJSON } from './files.mjs';
 
 const journal = await readJSON(dataFile('alerts.json'));
@@ -18,19 +19,13 @@ if (Object.keys(journal.issues).length) {
   for (let page = 1; ; page++) {
     const result = await request('?state=all&per_page=100&page=' + page);
     for (const issue of result) {
-      const key = issue.body?.match(/^<!-- vvvwatch:([\w-]+) -->/);
-      if (key && !issue.pull_request && issue.user?.login === 'github-actions[bot]') existing.set(key[1], issue);
+      const key = ownKey(issue);
+      if (key) existing.set(key, issue);
     }
     if (result.length < 100) break;
   }
-  for (const [id, wanted] of Object.entries(journal.issues)) {
-    const issue = existing.get(id);
-    const state = wanted.open ? 'open' : 'closed';
-    const body = '<!-- vvvwatch:' + id + ' -->\n' + wanted.body +
-      '\n\n[Daily evidence](https://github.com/' + repo + '/tree/main/data)';
-    if (!issue && wanted.open) await request('', 'POST', {title: wanted.title, body});
-    else if (issue && !wanted.once && (issue.state !== state || issue.body !== body || issue.title !== wanted.title)) {
-      await request('/' + issue.number, 'PATCH', {title: wanted.title, body, state});
-    }
+  for (const {create, number, update} of issueRequests(journal.issues, existing, repo)) {
+    const target = create ? (await request('', 'POST', create)).number : number;
+    if (update) await request('/' + target, 'PATCH', update);
   }
 }

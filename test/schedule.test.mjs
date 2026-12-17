@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { expectedDay, refreshDue } from '../lib/schedule.js';
+
+const at = iso => Date.parse(iso);
+const names = ['protocol', 'burns', 'sales', 'buybacks', 'wallets'];
+const through = (lastDay, late = {}) => ({lastDay,
+  sources: Object.fromEntries(names.map(name => [name, {asOf: name in late ? late[name] : lastDay, ok: !(name in late)}]))});
+
+test('a push or a manual start always refreshes', () => {
+  const current = through('2026-12-16');
+  for (const event of ['push', 'workflow_dispatch']) {
+    assert.equal(refreshDue(current, at('2026-12-17T12:00:00Z'), event).run, true);
+  }
+  assert.equal(refreshDue(current, at('2026-12-17T12:00:00Z'), 'schedule').run, false);
+});
+
+test('a closed day is expected three and a half hours after midnight UTC', () => {
+  assert.equal(expectedDay(at('2026-12-18T03:29:59Z')), '2026-12-16');
+  assert.equal(expectedDay(at('2026-12-18T03:30:00Z')), '2026-12-17');
+  assert.equal(expectedDay(at('2026-12-18T23:59:59Z')), '2026-12-17');
+});
+
+test('the first scheduled start after 03:30 UTC refreshes and the later ones do nothing', () => {
+  const before = through('2026-12-16');
+  const early = refreshDue(before, at('2026-12-18T01:47:00Z'));
+  assert.equal(early.run, false);
+  assert.match(early.reason, /2026-12-17 closed less than 3\.5 hours ago/);
+  const first = refreshDue(before, at('2026-12-18T03:41:20Z'));
+  assert.equal(first.run, true);
+  assert.equal(first.expected, '2026-12-17');
+  assert.match(first.reason, /2026-12-17 has closed and is missing from: snapshot, protocol, burns, sales, buybacks, wallets/);
+  const after = through('2026-12-17');
+  for (const time of ['2026-12-18T05:52:00Z', '2026-12-18T23:58:00Z', '2026-12-19T01:44:00Z']) {
+    assert.equal(refreshDue(after, at(time)).run, false, time);
+  }
+  assert.match(refreshDue(after, at('2026-12-18T05:52:00Z')).reason, /Data is through 2026-12-17\. Nothing to refresh\./);
+});
+
+test('a source left behind by a failed collector is retried at the next start', () => {
+  const now = at('2026-12-18T05:52:00Z');
+  const burnsFailed = refreshDue(through('2026-12-17', {burns: '2026-12-16', sales: '2026-12-16', buybacks: '2026-12-16'}), now);
+  assert.equal(burnsFailed.run, true);
+  assert.match(burnsFailed.reason, /missing from: burns, sales, buybacks\./);
+  assert.equal(refreshDue(through('2026-12-17', {wallets: null}), now).run, true);
+  // A protocol failure keeps the whole snapshot on the earlier day.
+  assert.equal(refreshDue(through('2026-12-16'), now).run, true);
+});
+
+test('a day that was missed altogether is collected without waiting for 03:30', () => {
+  const missed = refreshDue(through('2026-12-15'), at('2026-12-18T01:47:00Z'));
+  assert.equal(missed.run, true);
+  assert.equal(missed.expected, '2026-12-16');
+});
+
+test('a missing or unreadable snapshot refreshes', () => {
+  const now = at('2026-12-18T12:00:00Z');
+  for (const snapshot of [null, {}, {lastDay: '2026-12-17'}, {lastDay: 'yesterday', sources: {protocol: {asOf: '2026-12-17'}}}]) {
+    assert.equal(refreshDue(snapshot, now).run, true);
+  }
+});
+
+test('the workflow asks for a start at least every two hours and refreshes only when the check says so', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/watch.yml', import.meta.url), 'utf8');
+  const cron = workflow.match(/- cron: '(\d+) ([\d,]+) \* \* \*'/);
+  assert.ok(cron, 'one cron line with listed hours');
+  const hours = cron[2].split(',').map(Number);
+  hours.forEach((hour, i) => assert.ok((hours[(i + 1) % hours.length] - hour + 24) % 24 <= 2, 'gap after ' + hour + ':00'));
+  assert.notEqual(Number(cron[1]), 0, 'the top of the hour is the busiest time on GitHub');
+  assert.match(workflow, /\n  build:\n    needs: due\n    if: needs\.due\.outputs\.run == 'true'\n/);
+  assert.match(workflow, /run: node scripts\/due\.mjs/);
+});

@@ -27,7 +27,7 @@ test('three daily snapshots without a part open one issue, and its return closes
   assert.equal(journal.issues[id].title, 'Missing from the page: Vesting history · 2026-11-26');
   assert.equal(journal.issues[id].open, true);
   assert.equal(journal.issues[id].once, undefined);
-  assert.equal(journal.issues[id].body, 'The page has been without this part for 3 days, since the snapshot for 2026-11-26. ' +
+  assert.equal(journal.issues[id].body, 'This part was missing from 3 consecutive daily snapshots starting on 2026-11-26. ' +
     'The vesting card says “Historical stream balances are unavailable for these supply windows.”\n\nCompleted UTC day: 2026-11-28.\n\n' +
     'The refresh log gives the reason on a line starting “Vesting history:”. ' +
     '[Refresh runs](https://github.com/provatidis/vvvwatch/actions/workflows/watch.yml)\n\n' +
@@ -35,14 +35,39 @@ test('three daily snapshots without a part open one issue, and its return closes
   // The same issue is kept up to date. Nothing else opens.
   journal = through(journal, [page(29, noHistory), page(30, noHistory)]);
   assert.deepEqual(Object.keys(journal.issues), [id]);
-  assert.match(journal.issues[id].body, /^The page has been without this part for 5 days, since the snapshot for 2026-11-26\./);
+  assert.match(journal.issues[id].body, /Completed UTC day: 2026-11-30\./);
   assert.deepEqual(planAlerts(journal, page(30, noHistory)), journal);
   // A refresh later the same day brings it back.
   journal = planAlerts(journal, page(30));
   assert.deepEqual(journal.issues[id], {title: 'Missing from the page: Vesting history · 2026-11-26', open: false,
-    body: 'Back in the snapshot for 2026-11-30. It was missing from the snapshots for 2026-11-26 through 2026-11-30.'});
+    body: 'Back in the snapshot for 2026-11-30. First seen missing on 2026-11-26 and last seen missing on 2026-11-30.'});
   assert.deepEqual(journal.states.pageGaps, {});
   assert.deepEqual(planAlerts(journal, page(30)), journal);
+});
+
+test('skipped dates, retries and unknown readings cannot complete a three-day streak', () => {
+  const unknown = s => ({...s, vesting:null});
+  const missing = n => page(n, noHistory);
+  let journal = through(null, [missing(5), missing(7), missing(7), missing(8), page(9, unknown), missing(10), missing(11)]);
+  assert.deepEqual(journal.issues, {});
+  assert.equal(journal.states.pageGaps.vestingHistory.since, day(10));
+  journal = planAlerts(journal, missing(12));
+  const id = 'gap-vestingHistory-' + day(10);
+  assert.deepEqual(Object.keys(journal.issues), [id]);
+  journal = through(journal, [page(13, unknown), missing(16), missing(16)]);
+  assert.deepEqual(Object.keys(journal.issues), [id]);
+  assert.equal(journal.issues[id].open, true);
+  assert.match(journal.issues[id].body, /3 consecutive daily snapshots starting on 2026-11-10/);
+  assert.doesNotMatch(journal.issues[id].body, /7 days/);
+  assert.equal(planAlerts(journal, page(17)).issues[id].open, false);
+});
+
+test('a stale grade interrupts a pending streak without confirming a recovery', () => {
+  const grade = (n, state) => page(n, s => ({...s, checks:[{id:'exits', title:'Staking exits', text:'Test', state}]}));
+  const journal = through(null, [grade(1,'pending'), grade(2,'stale'), grade(3,'pending'), grade(4,'pending')]);
+  assert.deepEqual(journal.issues, {});
+  const next = planAlerts(journal, grade(5,'pending'));
+  assert.deepEqual(Object.keys(next.issues), ['gap-grade-exits-' + day(3)]);
 });
 
 test('a gap shorter than three days leaves no issue and the count starts again', () => {

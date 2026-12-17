@@ -58,6 +58,10 @@ if (process.argv.includes('--vesting')) {
   assert.deepEqual(replay.windows, archived.windows, 'Archived stream balances disagree with Base');
   assert.equal(replay.blockHash, archived.blockHash);
   assert.equal(replay.streamCount, archived.streamCount);
+  if (archived.controlExpiries) {
+    assert.deepEqual(replay.controlExpiries, archived.controlExpiries, 'Archived control Safe stream end dates disagree with Base');
+    console.log('Control Safe stream end dates verified against Base.');
+  }
   for (const [days, period] of Object.entries(replay.windows)) {
     const supply = snapshot.supply.windows[days];
     for (const key of ['start', 'end', 'startBlock', 'endBlock']) assert.equal(period[key], supply[key]);

@@ -56,3 +56,35 @@ test('the purchases panel shows the 7-day pace beside the 30-day pace', () => {
   assert.match(salesPanel({...data, sales: {...data.sales, window7: {...window7, priorEstimatedUsd: null, change: null}}}),
     /<span class="datum-note">7-day estimate × 365 \/ 7<\/span>/);
 });
+
+test('promotion notes use the latest verified ad inside the sales window and age out', () => {
+  const panel = snapshot(purchases());
+  const html = salesPanel(panel);
+  assert.match(html, /credit discounts<\/a> on 16 Dec 2026/);
+  assert.match(html, /burns do not reveal what buyers paid/);
+  assert.match(html, /\$109\.5K/); // no speculative discount applied
+  const on = day => {
+    const days = panel.sales.days.map((row,i) => ({...row, date:dayOffset(day,i-39)}));
+    return salesPanel({sales:{days, window30:{start:dayOffset(day,-29),end:day,estimatedUsd:4750}}});
+  };
+  assert.doesNotMatch(on('2026-12-09'), /credit discounts/);
+  assert.match(on('2026-12-10'), /credit discounts<\/a> on 10 Dec 2026/);
+  assert.match(on('2026-12-11'), /credit discounts<\/a> on 11 Dec 2026/);
+  assert.match(on('2027-01-14'), /credit discounts<\/a> on 16 Dec 2026/);
+  assert.doesNotMatch(on('2027-01-15'), /credit discounts/);
+});
+
+test('the weekly split needs two aligned weeks of reconciled product values', () => {
+  const days = purchases().map((row, i) => {
+    const pro = i < 33 ? 4 : 3, credits = i < 33 ? 2 : 3;
+    return {...row, pro, credits, estimatedUsd:18 * pro + 100 * credits};
+  });
+  const result = () => salesPanel(snapshot(days));
+  assert.match(result(), /Credits \+50% · Subscriptions −25%/);
+  days.at(-14).credits = 1;
+  assert.doesNotMatch(result(), /Credits \+50%|Subscriptions −25%/);
+  days.at(-14).credits = 2;
+  days.at(-1).pro = null;
+  assert.doesNotMatch(result(), /Credits \+50%|Subscriptions −25%/);
+  assert.doesNotMatch(salesPanel(snapshot(days.slice(-7))), /Subscriptions −25%/);
+});

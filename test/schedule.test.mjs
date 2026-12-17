@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { expectedDay, refreshDue } from '../lib/schedule.js';
+import { checkDelivery, expectedDay, refreshDue } from '../lib/schedule.js';
 
 const at = iso => Date.parse(iso);
 const names = ['protocol', 'burns', 'sales', 'buybacks', 'wallets'];
@@ -48,6 +48,36 @@ test('a source left behind by a failed collector is retried at the next start', 
   assert.equal(refreshDue(through('2026-12-16'), now).run, true);
 });
 
+test('a current date cannot hide an unsuccessful or missing collector', () => {
+  const now = at('2026-12-18T05:52:00Z');
+  for (const name of names) {
+    const current = through('2026-12-17', {[name]:'2026-12-17'});
+    const due = refreshDue(current, now);
+    assert.equal(due.run, true);
+    assert.match(due.reason, new RegExp(name));
+    delete current.sources[name];
+    assert.equal(refreshDue(current, now).run, true);
+  }
+});
+
+test('only the successful run that saved the current evidence confirms delivery', async () => {
+  const due = {run:false, reason:'current'};
+  const message = 'Update evidence through 2026-12-17\n\nVVV-Watch-Run: 12345\n';
+  const skip = () => assert.fail('Unexpected GitHub request');
+  for (const result of ['failure','cancelled','timed_out',null,'success']) {
+    const decision = await checkDelivery(due, message, async id => {
+      assert.equal(id, '12345');
+      return result;
+    });
+    assert.equal(decision.run, result !== 'success');
+  }
+  for (const invalid of ['', 'VVV-Watch-Run: ../other', 'VVV-Watch-Run: 01']) {
+    assert.equal((await checkDelivery(due, invalid, skip)).run, true);
+  }
+  assert.equal((await checkDelivery({run:true}, message, skip)).run, true);
+  await assert.rejects(checkDelivery(due, message, async () => {throw Error('offline');}), /offline/);
+});
+
 test('a day that was missed altogether is collected without waiting for 03:30', () => {
   const missed = refreshDue(through('2026-12-15'), at('2026-12-18T01:47:00Z'));
   assert.equal(missed.run, true);
@@ -70,4 +100,7 @@ test('the workflow asks for a start at least every two hours and refreshes only 
   assert.notEqual(Number(cron[1]), 0, 'the top of the hour is the busiest time on GitHub');
   assert.match(workflow, /\n  build:\n    needs: due\n    if: needs\.due\.outputs\.run == 'true'\n/);
   assert.match(workflow, /run: node scripts\/due\.mjs/);
+  assert.match(workflow, /actions: read/);
+  assert.match(workflow, /VVV-Watch-Run: \$GITHUB_RUN_ID/);
+  assert.match(workflow, /git commit --allow-empty/);
 });

@@ -34,7 +34,7 @@ test('the reported figure is compared with this page’s estimate for the 30 day
   const data = snapshot(purchases(0));
   assert.equal(REPORTED_REVENUE.usd, 200_000_000);
   assert.deepEqual(data.sales.claim.estimate, {start: '2026-10-26', end: '2026-11-24', annualizedUsd: 146_000_000, share: 0.73});
-  assert.match(text(salesPanel(data)), /Reported company figure · 24 Nov 2026 Erik Voorhees reported that Venice crossed \$200M in annualized revenue\. This page’s estimate for the 30 days ending that day is \$146M a year, 73% of the reported figure\. Source/);
+  assert.match(text(salesPanel(data)), /Reported company figure · 24 Nov 2026 Erik Voorhees reported that Venice crossed \$200M in annualized revenue\. This page’s estimate for the 30 days ending that day is \$146M a year, about 73% of that milestone\. Source/);
   // History that starts after 26 October cannot cover the 30 days, so the claim stands alone as before.
   const short = snapshot(purchases(10));
   assert.equal(short.sales.days[0].date, '2026-10-28');

@@ -67,8 +67,11 @@ test('the average rate over a holding period follows the announced dates', () =>
   assert.equal(scheduledRateFactor(steps, 2_000_000, from, 19 / 365), 1);
   assert.equal(scheduledRateFactor([], 2_000_000, from, 1), 1);
   assert.equal(scheduledRateFactor(undefined, 2_000_000, from, 1), 1);
-  // A cut that is overdue counts from the start. A step at or above the current rate is ignored.
-  near(scheduledRateFactor([{date: '2026-12-01', rate: 1_800_000}], 2_000_000, from, 1), 0.9);
+  // Missed dates must never acquire a new assumed effective date.
+  assert.equal(scheduledRateFactor([{date: '2026-12-01', rate: 1_800_000}], 2_000_000, from, 1), 1);
+  assert.equal(scheduledRateFactor([{...steps[0], overdue:true}], 2_000_000, from, 1), 1);
+  assert.equal(scheduledRateFactor([{date:'2026-12-17', rate:1_800_000}], 2_000_000, from, 1), 0.9);
+  assert.equal(scheduledEmissions(2_000_000, '2026-12-08'), null);
   assert.equal(scheduledRateFactor([{date: '2027-01-05', rate: 2_000_000}], 2_000_000, from, 1), 1);
   for (const bad of [[steps, 0, from, 1], [steps, 2_000_000, NaN, 1], [steps, 2_000_000, from, 0]]) assert.equal(scheduledRateFactor(...bad), 1);
 });
@@ -85,24 +88,49 @@ test('each cut is shown with the staking rate and burn cover it would give today
   assert.match(holderPanels(s)['holders-panel'], /<a [^>]*href="https:\/\/x\.com\/VeniceAI\/status\/2130709373551038904"/);
 });
 
-test('the unlock outlook also counts the announced cuts', () => {
-  // The readings of 17 December 2026: 13,252 VVV unlock a day and 12 streams end in January.
-  const vesting = {asOf: '2026-12-17T06:00:00.000Z', dailyDripRate: 13252, totalWithdrawn: 7385455, totalStreams: 40,
-    dripCliff: {date: '2027-01-01', dropPct: 96, streamCount: 12}, history: null};
-  const outlook = s => text(holderPanels(s)['holders-panel']).match(/12 streams are scheduled.*?(?= Historical| VeniceStats vesting)/)[0];
-  // Now 2,000,000 / 365 + 13,252 a day. Then 1,000,000 / 365 + 4% of 13,252.
-  near(1 - (1e6 / 365 + 0.04 * 13252) / (2e6 / 365 + 13252), 0.8254, 0.0001);
-  assert.equal(outlook({...page(), vesting}), '12 streams are scheduled to end in January 2027. VeniceStats estimates the daily unlock rate ' +
-    'will fall by about 96%. If issuance holds steady, the combined flow from minting and unlocks would fall about 68%. ' +
-    'Counting the emission cuts announced through 5 Mar 2027, it would fall about 83%.');
-  // With no cut pending the sentence about cuts goes.
-  const none = {...page(), vesting};
+const vesting = (lastDay = end, history = null) => ({
+  asOf: dayOffset(lastDay,1) + 'T06:00:00.000Z', dailyDripRate:13252, totalWithdrawn:7385455, totalStreams:32,
+  dripCliff: {date:'2027-01-01', dropPct:96, streamCount:12}, history
+});
+const unlockText = s => text(holderPanels(s)['holders-panel']).split('Vesting and unlocks').at(-1).split('VeniceStats vesting schedule')[0];
+const group = {date:'2027-01-27', streamCount:12, lastEndUtc:'2027-01-27T19:33:00.000Z'};
+const confirmed = (asOf = end, controlExpiries = [group]) => ({asOf, controlExpiries});
+
+test('the outlook separates the post-expiry daily rate from later issuance cuts', () => {
+  const panel = unlockText({...page(), vesting:vesting(end, confirmed())});
+  assert.match(panel, /32 streams created by Venice’s control Safe/);
+  assert.match(panel, /12 streams are scheduled to end on 27 Jan 2027/);
+  // 13,252 per day at present, falling to 4% of that rate, plus 2M, 1.8M or 1M per year.
+  const drop = annual => Math.round(100 * (1 - (annual/365 + 13252*0.04) / (2e6/365 + 13252)));
+  assert.deepEqual([2e6,1.8e6,1e6].map(drop), [68,71,83]);
+  assert.match(panel, /daily unlocks will fall about 96%.*combined would fall about 68%/);
+  assert.match(panel, /71% lower after 27 Jan 2027 and 83% lower from 5 Mar 2027 than today/);
+  const none = {...page(), vesting:vesting(end, confirmed())};
   delete none.rules.scheduledEmissions;
-  assert.equal(outlook(none), '12 streams are scheduled to end in January 2027. VeniceStats estimates the daily unlock rate ' +
-    'will fall by about 96%. If issuance holds steady, the combined flow from minting and unlocks would fall about 68%.');
-  // Without a comparable issuance reading neither projection is stated.
-  const stale = {...page(), vesting, sources: {protocol: {ok: false}}};
-  assert.equal(outlook(stale), '12 streams are scheduled to end in January 2027. VeniceStats estimates the daily unlock rate will fall by about 96%.');
+  assert.match(unlockText(none), /68%/);
+  assert.doesNotMatch(unlockText(none), /71%|83%/);
+  const stale = {...page(), vesting:vesting(), sources:{protocol:{ok:false}}};
+  assert.match(unlockText(stale), /96%/);
+  assert.doesNotMatch(unlockText(stale), /68%|71%|83%/);
+});
+
+test('a month bucket alone cannot establish an exact date or the rate on that date', () => {
+  for (const history of [null, confirmed('2026-12-15'), confirmed(end, [{...group,streamCount:11}]),
+      confirmed(end, [group,{date:'2027-01-30',streamCount:1}]), confirmed(end,[{...group,date:'2027-01-45'}])]) {
+    const panel = unlockText({...page(), vesting:vesting(end, history)});
+    assert.match(panel, /scheduled to end in January 2027/);
+    assert.match(panel, /83% lower from 5 Mar 2027/);
+    assert.doesNotMatch(panel, /1 Jan 2027|27 Jan 2027|71%/);
+  }
+  const dated = lastDay => unlockText({...page(2e6,lastDay),vesting:vesting(lastDay,confirmed(lastDay))});
+  assert.match(dated('2027-01-05'), /27 Jan 2027.*68%.*83%/);
+  assert.doesNotMatch(dated('2027-01-05'), /71%/);
+  assert.match(dated('2027-01-26'), /scheduled to end on 27 Jan 2027/);
+  const after = {...page(2e6,'2027-01-26'), vesting:vesting('2027-01-26', confirmed('2027-01-26')),
+    generatedAt:group.lastEndUtc};
+  assert.doesNotMatch(unlockText(after), /scheduled to end|lower from/);
+  assert.doesNotMatch(dated('2027-01-27'), /scheduled to end|lower from/);
+  assert.doesNotMatch(unlockText({...page(2e6,'2027-01-05'),vesting:vesting('2027-01-05')}), /scheduled to end/);
 });
 
 test('a missed date is labelled and a finished schedule disappears', () => {
@@ -120,15 +148,19 @@ test('a missed date is labelled and a finished schedule disappears', () => {
   assert.doesNotMatch(holderPanels(older)['holders-panel'], /Announced emission cuts/);
 });
 
-test('the DIEM calculator counts pending cuts in forgone rewards and says so', () => {
+test('the DIEM calculator keeps current-rate costs first and models timely cuts separately', () => {
   const s = page(), h = holderSummary(s);
   const factor = (19 * 2 + 31 * 1.8 + 28 * 1.5 + 287) / (365 * 2);
   // 467.668 sVVV locked, and locked stake earns 1 percentage point less a year at today's rate.
-  assert.match(text(calcResult(s, h, CALC_DEFAULTS)), /forgoes an estimated 2\.71 VVV in staking rewards over 1 year, counting the announced emission cuts\./);
+  const both = text(calcResult(s, h, CALC_DEFAULTS));
+  assert.match(both, /Current rate If cuts take effect Rewards forgone 4\.68 VVV 2\.71 VVV/);
+  assert.doesNotMatch(both, /Buyback budget|Break-even use|NaN|undefined/);
   near(467.6681153346494 * 0.01 * factor, 2.7087, 0.0001);
   const plain = page();
   delete plain.rules.scheduledEmissions;
-  assert.match(text(calcResult(plain, holderSummary(plain), CALC_DEFAULTS)), /forgoes an estimated 4\.68 VVV in staking rewards over 1 year\. /);
+  const only = text(calcResult(plain, holderSummary(plain), CALC_DEFAULTS));
+  assert.match(only, /Current rate Rewards forgone 4\.68 VVV/);
+  assert.doesNotMatch(only, /If cuts take effect/);
   const scenario = {n: 1, usePerDay: 1, years: 1, supply: 37200, curve, aprU: 0.05, aprL: 0.04, pVVV: 25, pDIEM: 2000};
   const today = diemTradeoff(scenario), cut = diemTradeoff({...scenario, rateFactor: factor});
   near(cut.forgoneVVV, today.forgoneVVV * factor);
@@ -138,4 +170,52 @@ test('the DIEM calculator counts pending cuts in forgone rewards and says so', (
   assert.equal(cut.gap, today.gap);
   assert.equal(today.rateFactor, 1);
   for (const bad of [0, -1, NaN, undefined]) assert.equal(diemTradeoff({...scenario, rateFactor: bad}).forgoneVVV, today.forgoneVVV);
+  s.prices = {diem: {asOf:'2026-12-16T00:00:00Z'}};
+  const priced = text(calcResult(s, {...h, pVVV:25, pDIEM:2000}, CALC_DEFAULTS));
+  assert.match(priced, /4\.68 VVV \(\$117\) 2\.71 VVV \(\$68\)/);
+  assert.match(priced, /\$0\.32\/day \$0\.19\/day/);
+  assert.match(priced, /\+\$248 \+\$297/);
+  assert.match(priced, /Buyback budget \$1,883 \$1,932/);
+});
+
+test('costs depend on the inputs, with one column for identical yields and no invented prices', () => {
+  const s = page();
+  s.prices = {diem: {asOf:'2026-12-16T00:00:00Z'}};
+  const h = {...holderSummary(s), pVVV:25, pDIEM:90};
+  const inputs = {...CALC_DEFAULTS, use:0, n:2, existing:true, priorDiem:10, priorLocked:4000};
+  const pair = text(calcResult(s, h, inputs));
+  assert.match(pair, /Credit value after lost rewards −\$234 −\$135/);
+  assert.match(pair, /Buyback budget Short by \$54 \$45 \(\$22\.28 each\)/);
+  assert.match(pair, /pooled rate/);
+  const free = text(calcResult(s, {...h, yields:{aprU:0.04,aprL:0.04}}, inputs));
+  assert.doesNotMatch(free, /If cuts take effect/);
+  assert.match(free, /Rewards forgone 0 VVV/);
+  const missing = text(calcResult(s, {...h, pDIEM:null}, inputs));
+  assert.match(missing, /Break-even use per DIEM/);
+  assert.doesNotMatch(missing, /Buyback budget/);
+  const noRates = text(calcResult(s, {...h, yields:null}, inputs));
+  assert.match(noRates, /staking rates needed/);
+  assert.doesNotMatch(noRates, /If cuts take effect|Break-even use|NaN|undefined/);
+});
+
+test('a missed cut stays visible but never enters projected costs', () => {
+  const s = page(2e6, '2027-01-05'), h = holderSummary(s);
+  near(scheduledRateFactor(h.outlook, 2e6, h.cutsFrom, 1), (30*2 + 28*1.5 + 307) / 730);
+  assert.match(calcResult(s, h, CALC_DEFAULTS), /Missed cuts are excluded/);
+  const allLate = page(2e6, '2027-03-06');
+  const html = calcResult(allLate, holderSummary(allLate), CALC_DEFAULTS);
+  assert.doesNotMatch(html, /If cuts take effect/);
+  assert.match(html, /4\.68 VVV/);
+});
+
+test('the rate comparison never uses mixed-rate historical issuance for its baseline', () => {
+  const s = page(1.8e6, '2027-01-05');
+  const w = s.supply.windows[30];
+  w.minted = (29 * 2e6 + 1.8e6) / 365;
+  w.ratio = w.burned / w.minted;
+  const panel = text(holderPanels(s)['holders-panel']);
+  assert.match(panel, /Now 1\.8M 4\.5% 41\.7%/);
+  assert.ok(w.ratio < 0.38);
+  delete w.burned;
+  assert.match(text(holderPanels(s)['holders-panel']), /Now 1\.8M 4\.5% —/);
 });

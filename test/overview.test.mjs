@@ -90,9 +90,9 @@ test('the overview quotes qualifying credit purchase value for matching, reconci
   const note = (days, w=window30) => overviewFragments({lastDay:'2026-11-24',sales:{window30:w, days}}).overview;
   assert.match(note(rows),/At list prices · 85% from API credit purchases/);
   for (const invalid of [rows.slice(1),[rows[0],...rows.slice(0,-1)], [{...rows[0],credits:0},...rows.slice(1)]]) {
-    assert.doesNotMatch(note(invalid), /% of this value/);
+    assert.doesNotMatch(note(invalid), /% from API credit purchases/);
   }
-  assert.doesNotMatch(note(rows,{...window30,estimatedUsd:3539}), /% of this value/);
-  assert.doesNotMatch(note(rows,{...window30,estimatedUsd:0}), /% of this value/);
+  assert.doesNotMatch(note(rows,{...window30,estimatedUsd:3539}), /% from API credit purchases/);
+  assert.doesNotMatch(note(rows,{...window30,estimatedUsd:0}), /% from API credit purchases/);
   assert.doesNotMatch(note(rows), /annualized|\/year/i);
 });

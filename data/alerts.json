@@ -64,7 +64,8 @@
     "trackedSafes": {
       "state": "healthy",
       "incident": null
-    }
+    },
+    "pageGaps": {}
   },
   "cursors": {
     "monthly": "2026-12-16",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T15:21:30.281Z",
+  "generatedAt": "2026-12-17T15:30:42.965Z",
   "lastDay": "2026-12-16",
   "source": {
     "name": "Base mainnet · finalized UTC closing blocks",
@@ -19,7 +19,7 @@
   "coverage": {
     "firstClosingCheckpoint": "2026-07-17",
     "verifiedFlowDays": 107,
-    "verifiedAuditDays": 108
+    "verifiedAuditDays": 109
   },
   "days": [
     {
@@ -3624,7 +3624,11 @@
       "diemMinted": 1014.4260530711443,
       "diemBurned": 173.2292179913966,
       "unexpectedMints": [],
-      "flowsVerified": true
+      "flowsVerified": true,
+      "ruleEvents": [],
+      "externalOutflow": 0,
+      "largeOutflows": [],
+      "auditVerified": true
     },
     {
       "date": "2026-09-10",
@@ -11188,5 +11192,5 @@
       "sourceUrl": "https://x.com/VeniceAI/status/2130709373551038904"
     }
   ],
-  "repairCursor": "2026-09-08"
+  "repairCursor": "2026-09-09"
 }

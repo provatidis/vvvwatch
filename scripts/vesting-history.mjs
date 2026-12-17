@@ -14,16 +14,21 @@ const assetGetter = new Map([
 const directory = 'https://venicestats.com/api/vesting?mode=streams&limit=200&sort=deposit';
 const oneWord = /^0x[0-9a-f]{64}$/i;
 
-async function streamDirectory(expectedCount) {
-  if (!Number.isSafeInteger(expectedCount) || expectedCount < 1) throw Error('Missing vesting stream count');
+// The directory lists every VVV stream on Sablier. Its first page states how many there are, and
+// every page must agree and arrive full. The count in VeniceStats' summary is not a cross-check:
+// since late November 2026 it covers only the streams Venice's control Safe created.
+export async function streamDirectory(fetcher = fetch) {
   const groups = new Map();
-  const pages = Math.ceil(expectedCount / 200);
+  let total = null, pages = 1;
   for (let page = 1; page <= pages; page++) {
-    const response = await fetch(directory + '&page=' + page, {signal: AbortSignal.timeout(18_000)});
+    const response = await fetcher(directory + '&page=' + page, {signal: AbortSignal.timeout(18_000)});
     if (!response.ok) throw Error('Vesting directory HTTP ' + response.status);
     const {pagination, streams} = await response.json();
-    if (pagination?.total !== expectedCount || pagination.pages !== pages || pagination.page !== page ||
-        pagination.limit !== 200 || !Array.isArray(streams) || streams.length !== Math.min(200, expectedCount - (page - 1) * 200)) {
+    total ??= pagination?.total;
+    if (!Number.isSafeInteger(total) || total < 1 || total > 5000) throw Error('Missing vesting stream count');
+    pages = Math.ceil(total / 200);
+    if (pagination?.total !== total || pagination.pages !== pages || pagination.page !== page ||
+        pagination.limit !== 200 || !Array.isArray(streams) || streams.length !== Math.min(200, total - (page - 1) * 200)) {
       throw Error('Incomplete vesting stream directory');
     }
     for (const stream of streams) {
@@ -80,8 +85,8 @@ export function streamChanges(opening, closing) {
   return {unlocked:Number(unlocked)/1e18, withdrawn:Number(withdrawn)/1e18};
 }
 
-export async function collectVestingHistory(rpc, protocol, expectedCount) {
-  const streams = await streamDirectory(expectedCount);
+export async function collectVestingHistory(rpc, protocol) {
+  const streams = await streamDirectory();
   return readVestingHistory(rpc, protocol, streams);
 }
 

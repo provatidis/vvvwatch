@@ -33,7 +33,7 @@ const [context, vesting, reference] = await Promise.all([
 ]);
 if (vesting) {
   try {
-    vesting.history = await collectVestingHistory(createRpc(), protocol, vesting.totalStreams);
+    vesting.history = await collectVestingHistory(createRpc(), protocol);
   } catch (error) {
     console.warn('Vesting history: ' + error.message);
     const prior = previous?.vesting?.history;

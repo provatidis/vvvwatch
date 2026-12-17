@@ -4,7 +4,7 @@ import { VVV } from '../lib/config.js';
 import { dayOffset } from '../lib/metrics.js';
 import { decodeAggregate3Calls, encodeAggregate3Results } from '../lib/multicall.js';
 import { word } from '../scripts/rpc.mjs';
-import { readVestingHistory, streamChanges } from '../scripts/vesting-history.mjs';
+import { readVestingHistory, streamChanges, streamDirectory } from '../scripts/vesting-history.mjs';
 
 const unit = 10n ** 18n;
 const balance = (unlocked, withdrawn) => ({unlocked: BigInt(unlocked) * unit, withdrawn: BigInt(withdrawn) * unit});
@@ -52,4 +52,47 @@ test('replay checks the token and uses the stream counter at each canonical boun
   assert.equal(history.windows[90].unlocked, 190);
   asset = '0x0000000000000000000000000000000000000001';
   await assert.rejects(readVestingHistory(rpc,{days},streams), /Invalid VVV/);
+});
+
+const linear = '0x4cb16d4153123a74bc724d161050959754f378d8', tranched = '0xb5d78dd3276325f5faf3106cc4acc56e28e0fe3b';
+const entry = (address, id) => ({streamId: address + '-8453-' + id, contractAddress: address});
+// 206 streams over two pages, as VeniceStats served them on 17 December 2026.
+const listed = [...Array.from({length: 37}, (_, i) => entry(linear, 90568 + i)), ...Array.from({length: 169}, (_, i) => entry(tranched, 385 + i))];
+function directory(streams = listed, change = (page, body) => body) {
+  const asked = [];
+  const fetcher = async url => {
+    const page = Number(new URL(url).searchParams.get('page'));
+    asked.push(page);
+    const body = {pagination: {page, limit: 200, total: streams.length, pages: Math.ceil(streams.length / 200)},
+      streams: streams.slice((page - 1) * 200, page * 200)};
+    return new Response(JSON.stringify(change(page, body)));
+  };
+  return {fetcher, asked};
+}
+
+test('the stream directory is read to the end using its own count, whatever the summary counts', async () => {
+  const {fetcher, asked} = directory();
+  const streams = await streamDirectory(fetcher);
+  assert.deepEqual(asked, [1, 2]);
+  assert.deepEqual(Object.keys(streams), [linear, tranched]);
+  assert.deepEqual([streams[linear].length, streams[linear][0], streams[linear].at(-1)], [37, 90568, 90604]);
+  assert.deepEqual([streams[tranched].length, streams[tranched][0], streams[tranched].at(-1)], [169, 385, 553]);
+  const one = directory(listed.slice(0, 32));
+  assert.equal(Object.values(await streamDirectory(one.fetcher)).flat().length, 32);
+  assert.deepEqual(one.asked, [1]);
+});
+
+test('a directory that disagrees with itself, comes up short or repeats a stream is rejected', async () => {
+  const broken = change => streamDirectory(directory(listed, change).fetcher);
+  const onPage = (n, edit) => (page, body) => page === n ? edit(body) : body;
+  await assert.rejects(broken(onPage(2, body => ({...body, pagination: {...body.pagination, total: 205}}))), /Incomplete vesting stream directory/);
+  await assert.rejects(broken(onPage(2, body => ({...body, streams: body.streams.slice(1)}))), /Incomplete vesting stream directory/);
+  await assert.rejects(broken(onPage(1, body => ({...body, streams: body.streams.slice(0, 199)}))), /Incomplete vesting stream directory/);
+  await assert.rejects(broken(onPage(1, body => ({...body, pagination: {...body.pagination, limit: 100}}))), /Incomplete vesting stream directory/);
+  await assert.rejects(broken(onPage(2, body => ({...body, streams: [...body.streams.slice(1), listed[0]]}))), /Duplicate vesting stream/);
+  await assert.rejects(broken(onPage(1, body => ({...body, streams: [entry('0x' + '1'.repeat(40), 7), ...body.streams.slice(1)]}))), /Unrecognized Base vesting stream/);
+  for (const total of [undefined, 0, 2.5, 5001]) {
+    await assert.rejects(broken(onPage(1, body => ({...body, pagination: {...body.pagination, total}}))), /Missing vesting stream count/);
+  }
+  await assert.rejects(streamDirectory(async () => new Response(null, {status: 503})), /Vesting directory HTTP 503/);
 });

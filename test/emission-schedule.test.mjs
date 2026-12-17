@@ -85,6 +85,26 @@ test('each cut is shown with the staking rate and burn cover it would give today
   assert.match(holderPanels(s)['holders-panel'], /<a [^>]*href="https:\/\/x\.com\/VeniceAI\/status\/2130709373551038904"/);
 });
 
+test('the unlock outlook also counts the announced cuts', () => {
+  // The readings of 17 December 2026: 13,252 VVV unlock a day and 12 streams end in January.
+  const vesting = {asOf: '2026-12-17T06:00:00.000Z', dailyDripRate: 13252, totalWithdrawn: 7385455, totalStreams: 40,
+    dripCliff: {date: '2027-01-01', dropPct: 96, streamCount: 12}, history: null};
+  const outlook = s => text(holderPanels(s)['holders-panel']).match(/12 streams are scheduled.*?(?= Historical| VeniceStats vesting)/)[0];
+  // Now 2,000,000 / 365 + 13,252 a day. Then 1,000,000 / 365 + 4% of 13,252.
+  near(1 - (1e6 / 365 + 0.04 * 13252) / (2e6 / 365 + 13252), 0.8254, 0.0001);
+  assert.equal(outlook({...page(), vesting}), '12 streams are scheduled to end in January 2027. VeniceStats estimates the daily unlock rate ' +
+    'will fall by about 96%. If issuance holds steady, the combined flow from minting and unlocks would fall about 68%. ' +
+    'Counting the emission cuts announced through 5 Mar 2027, it would fall about 83%.');
+  // With no cut pending the sentence about cuts goes.
+  const none = {...page(), vesting};
+  delete none.rules.scheduledEmissions;
+  assert.equal(outlook(none), '12 streams are scheduled to end in January 2027. VeniceStats estimates the daily unlock rate ' +
+    'will fall by about 96%. If issuance holds steady, the combined flow from minting and unlocks would fall about 68%.');
+  // Without a comparable issuance reading neither projection is stated.
+  const stale = {...page(), vesting, sources: {protocol: {ok: false}}};
+  assert.equal(outlook(stale), '12 streams are scheduled to end in January 2027. VeniceStats estimates the daily unlock rate will fall by about 96%.');
+});
+
 test('a missed date is labelled and a finished schedule disappears', () => {
   const late = text(holderPanels(page(2_000_000, '2027-01-06'))['holders-panel']);
   assert.match(late, /Announced for 5 Jan 2027, not yet onchain 1\.8M/);

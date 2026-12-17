@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T12:14:58.820Z",
+  "generatedAt": "2026-12-17T12:25:06.119Z",
   "lastDay": "2026-12-16",
   "source": {
     "name": "Base mainnet · finalized UTC closing blocks",
@@ -18,8 +18,8 @@
   },
   "coverage": {
     "firstClosingCheckpoint": "2026-07-17",
-    "verifiedFlowDays": 101,
-    "verifiedAuditDays": 102
+    "verifiedFlowDays": 102,
+    "verifiedAuditDays": 103
   },
   "days": [
     {
@@ -3219,16 +3219,21 @@
         "vvvOwner": "0x321b7ff75154472b18edb199033ff4d116f340ff",
         "diemCooldown": 86400
       },
-      "mintVenice": null,
-      "mintStakers": null,
-      "mintOther": null,
-      "stakedIn": null,
-      "exitsStarted": null,
-      "exitsFinalized": null,
-      "diemMinted": null,
-      "diemBurned": null,
-      "unexpectedMints": null,
-      "flowsVerified": false
+      "mintVenice": 343.2618838035079,
+      "mintStakers": 6504.626244050373,
+      "mintOther": 0,
+      "stakedIn": 59381.038778605565,
+      "exitsStarted": 13944.90135201814,
+      "exitsFinalized": 31951.35076396562,
+      "diemMinted": 36.61140546870511,
+      "diemBurned": 22.52778894138715,
+      "unexpectedMints": [],
+      "flowsVerified": true,
+      "largestExit": 4919.681780707159,
+      "ruleEvents": [],
+      "externalOutflow": 0,
+      "largeOutflows": [],
+      "auditVerified": true
     },
     {
       "date": "2026-09-04",
@@ -11123,6 +11128,13 @@
       "sourceUrl": "https://venice.ai/blog/programmatic-vvv-buy-and-burn"
     },
     {
+      "date": "2026-07-01",
+      "kind": "funding",
+      "label": "Venice raised a $65M Series A in equity. Investors also received a 1.5M VVV grant and the right to buy 5M VVV from Venice within eight years. Both are locked for one year, then unlock linearly over three years.",
+      "sourceLabel": "Erik Voorhees on the terms",
+      "sourceUrl": "https://x.com/ErikVoorhees/status/2072336114950545755"
+    },
+    {
       "date": "2026-07-17",
       "kind": "credits",
       "label": "Venice added a $5 VVV burn per $100 of API credits purchased and announced four increases in the DIEM supply target.",
@@ -11137,6 +11149,13 @@
       "sourceUrl": "https://venice.ai/blog/tokenomics-update-credit-burns-and-diem-supply-expansion"
     },
     {
+      "date": "2026-11-17",
+      "kind": "minds",
+      "label": "Venice launched Minds. It says its 10% fee on creator markups buys and burns VVV, and anyone can burn VVV to boost a Mind.",
+      "sourceLabel": "Venice Minds",
+      "sourceUrl": "https://venice.ai/lp/minds"
+    },
+    {
       "date": "2026-12-09",
       "kind": "emissions",
       "label": "Venice announced three cuts to annual emissions: to 1.8M VVV on January 5, 1.5M on February 5 and 1M on March 5, 2027.",
@@ -11144,5 +11163,5 @@
       "sourceUrl": "https://x.com/VeniceAI/status/2130709373551038904"
     }
   ],
-  "repairCursor": "2026-09-02"
+  "repairCursor": "2026-09-03"
 }

@@ -38,6 +38,35 @@ test('the first scheduled start after 03:30 UTC refreshes and the later ones do 
   assert.match(refreshDue(after, at('2026-12-18T05:52:00Z')).reason, /Data is through 2026-12-17\. Nothing to refresh\./);
 });
 
+test('a push before finalization cannot trigger a premature scheduled retry', async () => {
+  const early = at('2026-12-18T01:41:00Z'), ready = at('2026-12-18T03:30:00Z');
+  const snapshot = through('2026-12-16', {protocol:'2026-12-16'});
+  assert.equal(refreshDue(snapshot, early, 'push').run, true);
+  assert.equal(refreshDue(snapshot, early, 'workflow_dispatch').run, true);
+  for (const data of [snapshot, through('2026-12-17', {burns:'2026-12-16'}), through('2026-12-17', {wallets:'2026-12-17'})]) {
+    const due = refreshDue(data, early);
+    assert.equal(due.run, false);
+    assert.equal(due.deferred, true);
+    for (const message of ['', 'VVV-Watch-Run: 987']) {
+      const result = await checkDelivery(due, message, () => assert.fail('Unexpected GitHub request'));
+      assert.equal(result.run, false);
+    }
+    assert.equal(refreshDue(data, ready).run, true);
+  }
+  assert.equal(refreshDue(through('2026-12-16',{sales:'2026-12-15'}), early).run, true);
+});
+
+test('a newly added source participates in both date and failure checks', () => {
+  const snapshot = through('2026-12-17');
+  const now = at('2026-12-18T05:41:00Z');
+  snapshot.sources.extra = {asOf:'2026-12-17', ok:false};
+  assert.match(refreshDue(snapshot, now).reason, /Retrying unverified sources: extra/);
+  snapshot.sources.extra.ok = true;
+  assert.equal(refreshDue(snapshot, now).run, false);
+  snapshot.sources.extra.asOf = '2026-12-16';
+  assert.match(refreshDue(snapshot, now).reason, /missing from: extra/);
+});
+
 test('a source left behind by a failed collector is retried at the next start', () => {
   const now = at('2026-12-18T05:52:00Z');
   const burnsFailed = refreshDue(through('2026-12-17', {burns: '2026-12-16', sales: '2026-12-16', buybacks: '2026-12-16'}), now);

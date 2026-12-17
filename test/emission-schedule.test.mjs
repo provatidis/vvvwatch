@@ -98,7 +98,8 @@ const confirmed = (asOf = end, controlExpiries = [group]) => ({asOf, controlExpi
 
 test('the outlook separates the post-expiry daily rate from later issuance cuts', () => {
   const panel = unlockText({...page(), vesting:vesting(end, confirmed())});
-  assert.match(panel, /32 streams created by Venice’s control Safe/);
+  assert.match(panel, /VeniceStats reports 32 streams in its vesting summary/);
+  assert.doesNotMatch(panel, /32 streams created by/);
   assert.match(panel, /12 streams are scheduled to end on 27 Jan 2027/);
   // 13,252 per day at present, falling to 4% of that rate, plus 2M, 1.8M or 1M per year.
   const drop = annual => Math.round(100 * (1 - (annual/365 + 13252*0.04) / (2e6/365 + 13252)));
@@ -131,6 +132,31 @@ test('a month bucket alone cannot establish an exact date or the rate on that da
   assert.doesNotMatch(unlockText(after), /scheduled to end|lower from/);
   assert.doesNotMatch(dated('2027-01-27'), /scheduled to end|lower from/);
   assert.doesNotMatch(unlockText({...page(2e6,'2027-01-05'),vesting:vesting('2027-01-05')}), /scheduled to end/);
+});
+
+test('the summary and the independently verified Safe sender count have separate scopes', () => {
+  const snapshot = page();
+  const bounds = {start:'2026-11-17', end, startBlock:123, endBlock:456};
+  Object.assign(snapshot.supply.windows[30], bounds);
+  const history = {...confirmed(), streamCount:206, controlStreamCount:38,
+    windows:{30:{...bounds, unlocked:1000, withdrawn:950}}};
+  snapshot.vesting = vesting(end,history);
+  assert.match(unlockText(snapshot), /VeniceStats reports 32 streams.*206 indexed VVV streams across all senders · 38 with Venice’s control Safe as sender/);
+  delete history.controlStreamCount;
+  assert.doesNotMatch(unlockText(snapshot), /with Venice’s control Safe as sender/);
+  history.controlStreamCount = 207;
+  assert.doesNotMatch(unlockText(snapshot), /with Venice’s control Safe as sender/);
+});
+
+test('during the expiry month, missing dates keep a neutral notice without assuming a future drop', () => {
+  const day = '2027-01-05';
+  for (const history of [null, confirmed(day,null), confirmed(day,[]), confirmed(end), confirmed(day,[{...group,streamCount:11}])]) {
+    const panel = unlockText({...page(2e6,day), vesting:vesting(day,history)});
+    assert.match(panel, /12 streams ending in January 2027.*exact date is unconfirmed/);
+    assert.doesNotMatch(panel, /27 Jan|will fall|would fall|lower from|96%/);
+  }
+  const after = '2027-01-31';
+  assert.doesNotMatch(unlockText({...page(2e6,after),vesting:vesting(after)}), /ending in January 2027|unconfirmed/);
 });
 
 test('a missed date is labelled and a finished schedule disappears', () => {

@@ -93,6 +93,24 @@ test('each missing part gets its own issue, and the history is not judged while 
   assert.ok(Object.values(back.issues).every(issue => issue.open === false));
 });
 
+test('three failed expiry reads open one issue even when verified stream balances remain available', () => {
+  const reading = (n, controlExpiries) => page(n, s => ({...s,
+    vesting:{...s.vesting, history:{...history, controlExpiries}}}));
+  const missing = n => reading(n, null);
+  const id = 'gap-vestingExpiries-' + day(14);
+  let journal = through(null, [missing(10), missing(11), page(12), page(13, noHistory), missing(14), missing(14), missing(15)]);
+  assert.deepEqual(journal.issues, {});
+  journal = planAlerts(journal, missing(16));
+  assert.deepEqual(Object.keys(journal.issues), [id]);
+  assert.match(journal.issues[id].body, /Vesting expiry dates unavailable/);
+  assert.equal(journal.issues[id].open,true);
+  // A missing history gives no evidence of recovery. A verified empty schedule does.
+  journal = planAlerts(journal, page(17, noHistory));
+  assert.equal(journal.issues[id].open,true);
+  journal = planAlerts(journal, reading(18, []));
+  assert.equal(journal.issues[id].open,false);
+});
+
 test('a purchase reference that stops updating counts as missing once it is more than two days behind', () => {
   const behind = days => s => ({...s, sales: {reference: {asOf: day(Number(s.lastDay.slice(-2)) - days), days: []}}});
   const fine = through(null, [page(10, behind(2)), page(11, behind(2)), page(12, behind(2)), page(13, behind(2))]);

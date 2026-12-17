@@ -58,6 +58,10 @@ if (process.argv.includes('--vesting')) {
   assert.deepEqual(replay.windows, archived.windows, 'Archived stream balances disagree with Base');
   assert.equal(replay.blockHash, archived.blockHash);
   assert.equal(replay.streamCount, archived.streamCount);
+  if (archived.controlStreamCount !== undefined) {
+    assert.equal(replay.controlStreamCount, archived.controlStreamCount, 'Control Safe sender count disagrees with Base');
+    console.log(replay.controlStreamCount + ' indexed streams have the control Safe as sender.');
+  }
   if (archived.controlExpiries) {
     assert.deepEqual(replay.controlExpiries, archived.controlExpiries, 'Archived control Safe stream end dates disagree with Base');
     console.log('Control Safe stream end dates verified against Base.');

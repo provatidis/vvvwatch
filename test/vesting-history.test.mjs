@@ -49,6 +49,7 @@ test('replay checks the token and uses the stream counter at each canonical boun
   }};
   const history = await readVestingHistory(rpc,{days},streams);
   assert.equal(history.streamCount, 2);
+  assert.equal(history.controlStreamCount, 0);
   assert.deepEqual(history.controlExpiries, []);
   assert.deepEqual(history.windows[30], {start:days[61].date,end:days[90].date,startBlock:160,endBlock:190,unlocked:130,withdrawn:120});
   assert.equal(history.windows[90].unlocked, 190);
@@ -84,6 +85,7 @@ test('only active, uncanceled control Safe streams contribute to end dates at th
   }};
   const read = () => readVestingHistory(rpc, {days:[close]}, streams);
   const h = await read();
+  assert.equal(h.controlStreamCount, 6); // Includes ended, pending and canceled streams.
   assert.deepEqual(h.controlExpiries, [
     {date:'2027-01-27', streamCount:2, lastEndUtc:'2027-01-27T19:33:00.000Z'},
     {date:'2027-01-28', streamCount:1, lastEndUtc:'2027-01-28T19:33:00.000Z'}
@@ -94,7 +96,8 @@ test('only active, uncanceled control Safe streams contribute to end dates at th
   for (const bad of [[end,end,0], [cutoff-1,end,2], [cutoff-1,2**40,0]]) {
     schedule[1] = bad;
     const fallback = await read();
-    assert.equal(fallback.controlExpiries,undefined);
+    assert.equal(fallback.controlExpiries,null);
+    assert.equal(fallback.controlStreamCount,undefined);
     assert.equal(fallback.streamCount,7);
     assert.deepEqual(fallback.windows,h.windows);
   }

@@ -74,7 +74,7 @@ async function readBalances(rpc, streams, anchor) {
 }
 
 // Match the schedule to active streams at the same canonical close as the ledger.
-async function controlExpiries(rpc, streams, close) {
+async function controlSchedule(rpc, streams, close) {
   const block = {blockHash:close.blockHash, requireCanonical:true};
   const boundary = Date.parse(dayOffset(close.date,1) + 'T00:00:00Z') / 1000;
   async function read(rows, selectors) {
@@ -104,7 +104,8 @@ async function controlExpiries(rpc, streams, close) {
     if (iso > group.lastEndUtc) group.lastEndUtc = iso;
     groups.set(date, group);
   }
-  return [...groups.values()].sort((a,b) => a.date.localeCompare(b.date));
+  return {controlStreamCount:owned.length,
+    controlExpiries:[...groups.values()].sort((a,b) => a.date.localeCompare(b.date))};
 }
 
 export function streamChanges(opening, closing) {
@@ -139,8 +140,9 @@ export async function readVestingHistory(rpc, protocol, streams) {
   const history = {asOf:close.date, blockHash:close.blockHash, source:directory, streamCount:closing.size, streams, windows};
   // A missing schedule must not erase verified balances.
   try {
-    history.controlExpiries = await controlExpiries(rpc, [...closing.values()], close);
+    Object.assign(history, await controlSchedule(rpc, [...closing.values()], close));
   } catch (error) {
+    history.controlExpiries = null; // Distinguish a failed read from a verified empty schedule or an older snapshot.
     console.warn('Vesting expiry dates unavailable: ' + error.message);
   }
   return history;

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T10:32:38.293Z",
+  "generatedAt": "2026-12-17T12:14:58.820Z",
   "lastDay": "2026-12-16",
   "source": {
     "name": "Base mainnet · finalized UTC closing blocks",
@@ -18,8 +18,8 @@
   },
   "coverage": {
     "firstClosingCheckpoint": "2026-07-17",
-    "verifiedFlowDays": 100,
-    "verifiedAuditDays": 101
+    "verifiedFlowDays": 101,
+    "verifiedAuditDays": 102
   },
   "days": [
     {
@@ -3153,16 +3153,21 @@
         "vvvOwner": "0x321b7ff75154472b18edb199033ff4d116f340ff",
         "diemCooldown": 86400
       },
-      "mintVenice": null,
-      "mintStakers": null,
-      "mintOther": null,
-      "stakedIn": null,
-      "exitsStarted": null,
-      "exitsFinalized": null,
-      "diemMinted": null,
-      "diemBurned": null,
-      "unexpectedMints": null,
-      "flowsVerified": false
+      "mintVenice": 346.2016913740343,
+      "mintStakers": 6504.857415678223,
+      "mintOther": 0,
+      "stakedIn": 21782.123860524294,
+      "exitsStarted": 12001.13471005098,
+      "exitsFinalized": 116079.63648043094,
+      "diemMinted": 192.4463787835756,
+      "diemBurned": 321.99289794098314,
+      "unexpectedMints": [],
+      "flowsVerified": true,
+      "largestExit": 4080.596742485393,
+      "ruleEvents": [],
+      "externalOutflow": 0,
+      "largeOutflows": [],
+      "auditVerified": true
     },
     {
       "date": "2026-09-03",
@@ -11130,7 +11135,14 @@
       "label": "Venice announced two further 500,000 VVV cuts to annual emissions, scheduled for September 1 and October 1.",
       "sourceLabel": "Venice policy update",
       "sourceUrl": "https://venice.ai/blog/tokenomics-update-credit-burns-and-diem-supply-expansion"
+    },
+    {
+      "date": "2026-12-09",
+      "kind": "emissions",
+      "label": "Venice announced three cuts to annual emissions: to 1.8M VVV on January 5, 1.5M on February 5 and 1M on March 5, 2027.",
+      "sourceLabel": "Venice announcement",
+      "sourceUrl": "https://x.com/VeniceAI/status/2130709373551038904"
     }
   ],
-  "repairCursor": "2026-09-01"
+  "repairCursor": "2026-09-02"
 }

@@ -56,3 +56,40 @@ test('the purchases panel shows the 7-day pace beside the 30-day pace', () => {
   assert.match(salesPanel({...data, sales: {...data.sales, window7: {...window7, priorEstimatedUsd: null, change: null}}}),
     /<span class="datum-note">7-day estimate × 365 \/ 7<\/span>/);
 });
+
+test('promotion notes show each credit offer and its maximum only inside the sales window', () => {
+  const panel = snapshot(purchases());
+  const html = salesPanel(panel);
+  assert.match(html, /2131136919186870561">up to 50% on 10 Dec 2026<\/a> and .*2133211720693019053">up to 25% on 16 Dec 2026<\/a>/);
+  assert.doesNotMatch(html, /2131476636151517640/);
+  assert.match(html, /burns do not reveal what buyers paid/);
+  assert.match(html, /\$109\.5K/); // no speculative discount applied
+  const on = day => {
+    const days = panel.sales.days.map((row,i) => ({...row, date:dayOffset(day,i-39)}));
+    return salesPanel({sales:{days, window30:{start:dayOffset(day,-29),end:day,estimatedUsd:4750}}});
+  };
+  assert.doesNotMatch(on('2026-12-09'), /credit discounts/);
+  for (const day of ['2026-12-10', '2026-12-11', '2026-12-15']) {
+    assert.match(on(day), /up to 50% on 10 Dec 2026/);
+    assert.doesNotMatch(on(day), /up to 25%|2131476636151517640/);
+  }
+  assert.match(on('2027-01-08'), /up to 50%.*up to 25%/);
+  assert.doesNotMatch(on('2027-01-09'), /up to 50%/);
+  assert.match(on('2027-01-14'), /up to 25% on 16 Dec 2026/);
+  assert.doesNotMatch(on('2027-01-15'), /credit discounts/);
+});
+
+test('the weekly split needs two aligned weeks of reconciled product values', () => {
+  const days = purchases().map((row, i) => {
+    const pro = i < 33 ? 4 : 3, credits = i < 33 ? 2 : 3;
+    return {...row, pro, credits, estimatedUsd:18 * pro + 100 * credits};
+  });
+  const result = () => salesPanel(snapshot(days));
+  assert.match(result(), /Credits \+50% · Subscriptions −25%/);
+  days.at(-14).credits = 1;
+  assert.doesNotMatch(result(), /Credits \+50%|Subscriptions −25%/);
+  days.at(-14).credits = 2;
+  days.at(-1).pro = null;
+  assert.doesNotMatch(result(), /Credits \+50%|Subscriptions −25%/);
+  assert.doesNotMatch(salesPanel(snapshot(days.slice(-7))), /Subscriptions −25%/);
+});

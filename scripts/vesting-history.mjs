@@ -1,4 +1,4 @@
-import { VVV } from '../lib/config.js';
+import { VENICE, VVV } from '../lib/config.js';
 import { dayOffset } from '../lib/metrics.js';
 import { readContractWords, word } from './rpc.mjs';
 
@@ -67,10 +67,45 @@ async function readBalances(rpc, streams, anchor) {
       if (!words.every(x => oneWord.test(x))) throw Error('Invalid vesting contract response');
       const [asset, unlocked, withdrawn] = words.map(BigInt);
       if (asset !== BigInt(VVV.token) || withdrawn > unlocked || unlocked >= 2n**128n) throw Error('Invalid VVV stream balances');
-      balances.set(address + '/' + id, {unlocked, withdrawn});
+      balances.set(address + '/' + id, {address, id, unlocked, withdrawn});
     }
   }
   return balances;
+}
+
+// Match the schedule to active streams at the same canonical close as the ledger.
+async function controlSchedule(rpc, streams, close) {
+  const block = {blockHash:close.blockHash, requireCanonical:true};
+  const boundary = Date.parse(dayOffset(close.date,1) + 'T00:00:00Z') / 1000;
+  async function read(rows, selectors) {
+    const calls = rows.flatMap(({address,id}) => selectors.map(sel => [address,sel + word(id)]));
+    const values = [];
+    for (let i = 0; i < calls.length; i += 120) {
+      const batch = await readContractWords(rpc, calls.slice(i,i+120), block);
+      if (!batch.every(x => oneWord.test(x))) throw Error('Invalid stream timing response');
+      values.push(...batch.map(BigInt));
+    }
+    return values;
+  }
+  const senders = await read(streams, ['0xb971302a']); // getSender
+  if (senders.some(sender => !sender || sender >= 2n**160n)) throw Error('Invalid stream sender');
+  const owned = streams.filter((_, i) => senders[i] === BigInt(VENICE.controlSafe));
+  // getStartTime, getEndTime, wasCanceled. Sablier stores UTC seconds as uint40.
+  const times = await read(owned, ['0xbc2be1be','0x9067b677','0xf590c176']);
+  const groups = new Map();
+  for (let i = 0; i < times.length; i += 3) {
+    const [start,end,canceled] = times.slice(i,i+3);
+    if (!start || end <= start || end >= 2n**40n || canceled > 1n) throw Error('Invalid stream schedule');
+    if (canceled || start >= boundary || end <= boundary) continue;
+    const iso = new Date(Number(end) * 1000).toISOString();
+    const date = iso.slice(0,10);
+    const group = groups.get(date) ?? {date, streamCount:0, lastEndUtc:iso};
+    group.streamCount++;
+    if (iso > group.lastEndUtc) group.lastEndUtc = iso;
+    groups.set(date, group);
+  }
+  return {controlStreamCount:owned.length,
+    controlExpiries:[...groups.values()].sort((a,b) => a.date.localeCompare(b.date))};
 }
 
 export function streamChanges(opening, closing) {
@@ -102,5 +137,13 @@ export async function readVestingHistory(rpc, protocol, streams) {
     windows[days] = {start:dayOffset(open.date,1), end:close.date, startBlock:open.toBlock, endBlock:close.toBlock,
       ...streamChanges(opening, closing)};
   }
-  return {asOf:close.date, blockHash:close.blockHash, source:directory, streamCount:closing.size, streams, windows};
+  const history = {asOf:close.date, blockHash:close.blockHash, source:directory, streamCount:closing.size, streams, windows};
+  // A missing schedule must not erase verified balances.
+  try {
+    Object.assign(history, await controlSchedule(rpc, [...closing.values()], close));
+  } catch (error) {
+    history.controlExpiries = null; // Distinguish a failed read from a verified empty schedule or an older snapshot.
+    console.warn('Vesting expiry dates unavailable: ' + error.message);
+  }
+  return history;
 }

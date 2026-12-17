@@ -140,6 +140,15 @@ h1 { letter-spacing: 0; }
 @media(max-width:680px){.calc-position{grid-column:1/-1}.calc-position:not([hidden]){grid-template-columns:1fr}}
 .calc select:focus-visible,.calc input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .calc output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;margin-left:4px}
+@media(min-width:940px){.calc{grid-template-columns:repeat(4,minmax(0,1fr))}.calc-position{grid-column:1/-1}}
+.calc-comparison .data-table{font-size:14px}
+.calc-comparison .data-table td:nth-child(2){font-weight:600}
+@media(max-width:680px){
+  .calc-comparison .data-table{table-layout:fixed;font-size:13px;overflow-wrap:anywhere}
+  .calc-comparison .data-table :is(th,td){padding-inline:4px}
+  .calc-comparison td span{display:block}
+  .calc-comparison .data-table :first-child:is(th,td){width:38%;padding-left:0}
+}
 .calc-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 10px}
 .calc-option{border:1px solid var(--light-rule);border-radius:8px;padding:16px;min-width:0}
 .calc-option h4{margin:0 0 8px}

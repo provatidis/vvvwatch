@@ -11,7 +11,7 @@ import { overviewFragments } from '../lib/overview.js';
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
 
-test('the static build serves dated readings and escapes snapshot text in the initial HTML', async t => {
+async function buildFixture(t) {
   const dir = await mkdtemp(join(tmpdir(), 'vvvwatch-build-'));
   t.after(() => rm(dir, {recursive:true, force:true}));
   for (const name of ['package.json', '.nojekyll', 'CNAME', '404.html', 'app.js', 'styles.css', 'index.html', 'lib', 'assets', 'scripts']) {
@@ -29,6 +29,22 @@ test('the static build serves dated readings and escapes snapshot text in the in
   const json = JSON.stringify(snapshot);
   await mkdir(join(dir, 'data'));
   await writeFile(join(dir, 'data/latest.json'), json);
+  return {dir, json};
+}
+
+test('a section rendering error stops the build before it writes a partial release', async t => {
+  const {dir} = await buildFixture(t);
+  await writeFile(join(dir, 'lib/sections.js'), `
+    export function ledgerWindow() { return ''; }
+    export function sectionFragments() { throw Error('Section rendering failed'); }
+  `);
+  await assert.rejects(exec(process.execPath, ['scripts/build.mjs'], {cwd:dir}),
+    {code:1, stderr:/Section rendering failed/});
+  await assert.rejects(readFile(join(dir, 'dist/index.html')), {code:'ENOENT'});
+});
+
+test('the static build serves dated readings and escapes snapshot text in the initial HTML', async t => {
+  const {dir, json} = await buildFixture(t);
   await exec(process.execPath, ['scripts/build.mjs'], {cwd:dir});
   const html = await readFile(join(dir, 'dist/index.html'), 'utf8');
   assert.match(html, /14 Feb 2026 UTC/);

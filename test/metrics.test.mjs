@@ -204,6 +204,7 @@ test('window attribution requires independent evidence for every day on each sid
   const days = rows.map((day,i) => ({...day, blockHash:'0x'+String(i).padStart(64,'0'), flowsVerified:true,
     mintStakers:95, mintVenice:5, mintOther:0, raw:{dailyBurned:wei(day.dailyBurned)}}));
   const labels = days.slice(-30).map(day => ({date:day.date,blockHash:day.blockHash,fromBlock:day.fromBlock,toBlock:day.toBlock,
+    confirmedBurnEvents:1,unpairedPoolBurns:0,
     burnSales:20,burnMonthly:12,burnOther:1,raw:{salesVvv:wei(20),monthlyVvv:wei(12),otherVvv:wei(1),balanceChangeVvv:wei(33),
       openingUsdc:'1000000',incomingUsdc:'150',closingUsdc:'1000000',recognizedUsdc:'150',unknownUsdc:'0'}}));
   const build = () => makeSnapshot({...protocol,days},{...burns,sales:{days:labels}},context,{now}).supply.windows;
@@ -225,7 +226,8 @@ test('window attribution requires independent evidence for every day on each sid
 });
 
 test('an apparent purchase pause requires known zero unmatched and unpaired counts', () => {
-  const day={date:end,estimatedUsd:0,burnUsdc:0,confirmedBurnEvents:0,unknown:0,unpairedPoolBurns:0};
+  const day={date:end,estimatedUsd:0,burnUsdc:0,confirmedBurnEvents:0,unknown:0,unpairedPoolBurns:0,
+    raw:{recognizedUsdc:'0',unknownUsdc:'0'}};
   const state = row => makeSnapshot(protocol,{...burns,sales:{days:[row]}},context,{now}).checks.find(c=>c.id==='sales').state;
   assert.equal(state(day),'alert');
   assert.equal(state({...day,unpairedPoolBurns:1}),'pending');
@@ -238,6 +240,7 @@ test('purchase pace and burn shares use the same complete window and require att
   const days=rows.slice(-30).map((d,i)=>({...d,blockHash:'hash-'+i,raw:{dailyBurned:wei(33)}}));
   const sales={days:days.map((d,i)=>({
     date:d.date,blockHash:d.blockHash,fromBlock:d.fromBlock,toBlock:d.toBlock,estimatedUsd:200,burnUsdc:10,
+    confirmedBurnEvents:1,unpairedPoolBurns:0,
     burnSales:i===0?23:33,burnMonthly:i===0?10:0,burnOther:0,
     raw:{salesVvv:wei(i===0?23:33),monthlyVvv:wei(i===0?10:0),otherVvv:'0',balanceChangeVvv:wei(33),
       openingUsdc:'100',incomingUsdc:'10',closingUsdc:'100',recognizedUsdc:'10',unknownUsdc:'0'}

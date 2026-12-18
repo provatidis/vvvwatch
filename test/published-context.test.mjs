@@ -28,6 +28,7 @@ test('the reported figure is compared with this page’s estimate for the 30 day
     dailyMinted: 100, dailyBurned: 30, effective: 2_000_000, staked: 100_000, locked: 25_000}));
   // 400,000 a day through the claim date and 550,000 a day after it.
   const purchases = from => rows.slice(from).map(row => ({date: row.date, pro: 1, proplus: 0, max: 0, credits: 2, unknown: 0,
+    confirmedBurnEvents: 3, unpairedPoolBurns: 0, raw: {recognizedUsdc: '12155000', unknownUsdc: '0'},
     estimatedUsd: row.date <= REPORTED_REVENUE.date ? 400_000 : 550_000, burnUsdc: 5}));
   const snapshot = days => makeSnapshot({days: rows, lastDay: end, rules: {values: {}, changes: []}, policy: []},
     {lastDay: end, buybacks: {asOf: end, cycles: []}, sales: {days}}, {utilization: null, prices: null}, {now: new Date('2026-12-17T10:30:00Z')});

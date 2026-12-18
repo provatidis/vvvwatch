@@ -1,5 +1,5 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dataFile } from './files.mjs';
+import { dataFile, validateSnapshot } from './files.mjs';
 import { overviewFragments } from '../lib/overview.js';
 import { gradingTable } from '../lib/grading.js';
 import { buybackCloseTime, buybackCutoff } from '../lib/intraday-view.js';
@@ -9,9 +9,7 @@ const root = new URL('../', import.meta.url);
 const dist = new URL('dist/', root);
 const snapshotJSON = await readFile(dataFile('latest.json'), 'utf8');
 const snapshot = JSON.parse(snapshotJSON);
-if (snapshot.schemaVersion !== 1 || !Number.isFinite(Date.parse(snapshot.lastDay + 'T00:00:00Z')) || !snapshot.supply?.history?.length) {
-  throw Error('Missing validated daily snapshot');
-}
+validateSnapshot(snapshot);
 
 const template = await readFile(new URL('index.html', root), 'utf8');
 // The browser uses the same renderers. Let any exception stop publication before we write files.

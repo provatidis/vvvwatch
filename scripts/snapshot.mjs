@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { makeSnapshot } from '../lib/metrics.js';
 import { planAlerts } from '../lib/alerts.js';
-import { dataFile, readJSON, saveJSON } from './files.mjs';
+import { dataFile, readJSON, saveJSON, validateSnapshot } from './files.mjs';
 import { collectContext } from './context.mjs';
 import { refreshReference } from './burn-reference.mjs';
 import { collectVestingHistory } from './vesting-history.mjs';
@@ -54,6 +54,7 @@ try {
     wallets:cached.wallets,trackedSafeTotal:cached.trackedSafeTotal,trackedSafeChange30:cached.trackedSafeChange30} : null;
 }
 const latest = makeSnapshot(protocol, rawBurns, context, {failures});
+validateSnapshot(latest);
 const alerts = planAlerts(journal, latest);
 const {alertEvidence, ...dashboard} = latest;
 await saveJSON(dataFile('latest.json'), dashboard, {compact:true});

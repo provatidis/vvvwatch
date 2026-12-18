@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { checkDelivery, expectedDay, refreshDue } from '../lib/schedule.js';
+import { validateSnapshot } from '../scripts/files.mjs';
 
 const at = iso => Date.parse(iso);
 const names = ['protocol', 'burns', 'sales', 'buybacks', 'wallets'];
@@ -118,6 +119,28 @@ test('a missing or unreadable snapshot refreshes', () => {
   for (const snapshot of [null, {}, {lastDay: '2026-12-17'}, {lastDay: 'yesterday', sources: {protocol: {asOf: '2026-12-17'}}}]) {
     assert.equal(refreshDue(snapshot, now).run, true);
   }
+});
+
+test('evidence needs a supported snapshot with supply history through its stated day', () => {
+  const valid = {schemaVersion:1, lastDay:'2026-12-17', supply:{history:[{date:'2026-12-17'}]}};
+  assert.doesNotThrow(() => validateSnapshot(valid));
+  for (const invalid of [{schemaVersion:2}, {supply:{history:[]}}, {lastDay:'2026-12-18'}]) {
+    assert.throws(() => validateSnapshot({...valid, ...invalid}), /Missing validated daily snapshot/);
+  }
+});
+
+test('a render failure leaves committed evidence available to alerts and blocks publication', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/watch.yml', import.meta.url), 'utf8');
+  const build = workflow.split('\n  alerts:\n')[0];
+  const snapshot = build.indexOf('npm run snapshot');
+  const push = build.indexOf('git push');
+  const evidence = build.indexOf('echo "sha=$(git rev-parse HEAD)"');
+  const render = build.indexOf('run: npm run build');
+  assert.ok(snapshot >= 0 && push > snapshot);
+  assert.ok(push < evidence && evidence < render, 'push and expose the evidence SHA before rendering');
+  assert.ok(build.indexOf('uses: actions/upload-pages-artifact') > render);
+  assert.ok(build.indexOf('push origin HEAD:gh-pages') > render);
+  assert.match(workflow, /  alerts:\n    needs: build\n    if: .* !cancelled\(\) && needs\.build\.outputs\.evidence_sha != ''/);
 });
 
 test('the workflow asks for a start at least every two hours and refreshes only when the check says so', async () => {

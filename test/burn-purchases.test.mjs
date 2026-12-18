@@ -33,6 +33,7 @@ test('only one recognized payment with matching same-transaction pool retirement
   assert.equal(result.raw.salesVvv,String(unit/5n));
   assert.equal(result.raw.monthlyVvv,String(unit/10n));
   assert.equal(result.raw.otherVvv,String(unit/5n));
+  assert.equal(result.raw.outsideVvv,String(unit/10n));
   assert.equal(result.unknown,5);
   assert.deepEqual(result.unknownReasons,{unrecognizedAmount:1,unrecognizedRoute:1,multiplePayments:2,noBurn:1});
   assert.equal(result.evidenceSha256.length,64);

@@ -11,6 +11,7 @@ const protocol = {days: rows, lastDay: end, rules: {values: {}, changes: []}, po
 // 100 a day, then 150 a day in the week before last and 300 a day in the last week.
 const usd = i => i >= 33 ? 300 : i >= 26 ? 150 : 100;
 const purchases = (from = 0, to = 40) => rows.slice(from, to).map((row, i) => ({date: row.date, pro: 1, proplus: 0, max: 0, credits: 2,
+  confirmedBurnEvents: 3, unpairedPoolBurns: 0, raw: {recognizedUsdc: '12155000', unknownUsdc: '0', salesVvv: '100', otherVvv: '0'},
   unknown: 0, estimatedUsd: usd(from + i), burnUsdc: 5}));
 const snapshot = days => makeSnapshot(protocol, {lastDay: end, buybacks: {asOf: end, cycles: []}, sales: {days}},
   {utilization: null, prices: null}, {now});

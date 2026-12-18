@@ -56,11 +56,20 @@ test('burn-block market value is reproducible from both historic contracts', asy
   assert.equal(burnValueUsd({...evidence,valuation:{...quote,block:111}}),null);
   assert.equal(burnValueUsd({...evidence,valuation:{...quote,usd:900}}),null);
 });
+test('burn prices accept pool reserves up to 20 minutes old and Chainlink quotes up to 30 minutes old', async () => {
+  const poolTime = timestamp - 1200, oracleTime = timestamp - 1800;
+  const data = inputs.with(3,encode(wei(1),wei(100),poolTime))
+    .with(5,encode(3,2000_00000000n,oracleTime-10,oracleTime,3));
+  const quote = await readBurnValuation({batch:async()=>data},evidence);
+  assert.equal(Date.parse(quote.poolUpdatedAt),poolTime*1000);
+  assert.equal(Date.parse(quote.oracleUpdatedAt),oracleTime*1000);
+});
 test('invalid addresses, block hashes, pool types and stale, future or negative prices fail valuation', async () => {
   for (const [index,change] of [
     [0,{...inputs[0],hash:'different'}], [1,encode(ZERO)], [4,encode(1)], [6,encode(18)],
     [3,encode(wei(1),wei(100),timestamp-1201)],
-    [5,encode(3,2000_00000000n,timestamp-1300,timestamp-1201,3)],
+    [3,encode(wei(1),wei(100),timestamp+1)],
+    [5,encode(3,2000_00000000n,timestamp-1810,timestamp-1801,3)],
     [5,encode(3,1n<<255n,timestamp-50,timestamp-40,3)],
     [5,encode(3,2000_00000000n,timestamp-50,timestamp+1,3)]
   ]) {

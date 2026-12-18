@@ -72,7 +72,7 @@ jobs:
           elif [ "$result" != 0 ]; then
             exit "$result"
           fi
-      - run: npm run build
+      # Alerts can use the validated evidence even if page rendering fails.
       - name: Commit verified evidence and alert state
         id: evidence
         run: |
@@ -83,6 +83,7 @@ jobs:
             -m "VVV-Watch-Run: $GITHUB_RUN_ID"
           git push
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - run: npm run build
       - name: Record the built page and snapshot
         id: release
         run: |

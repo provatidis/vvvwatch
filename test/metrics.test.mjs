@@ -227,7 +227,7 @@ test('window attribution requires independent evidence for every day on each sid
 
 test('an apparent purchase pause requires known zero unmatched and unpaired counts', () => {
   const day={date:end,estimatedUsd:0,burnUsdc:0,confirmedBurnEvents:0,unknown:0,unpairedPoolBurns:0,
-    raw:{recognizedUsdc:'0',unknownUsdc:'0'}};
+    raw:{recognizedUsdc:'0',unknownUsdc:'0',salesVvv:'0',otherVvv:'0'}};
   const state = row => makeSnapshot(protocol,{...burns,sales:{days:[row]}},context,{now}).checks.find(c=>c.id==='sales').state;
   assert.equal(state(day),'alert');
   assert.equal(state({...day,unpairedPoolBurns:1}),'pending');

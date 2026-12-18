@@ -15,18 +15,26 @@ A daily, independently reproducible ledger of Venice’s VVV issuance, buybacks 
 
 The thresholds in [lib/config.js](lib/config.js) are editorial choices. Burn cover below 25% is graded Alert, 25% through just below 100% is Watch, and 100% or above is Healthy. An Alert describes the observed window. When an input is missing, a grade is pending or stale. The dashboard lists every check’s thresholds under “How the checks are graded”, generated from the same configuration.
 
-The build writes every section into `index.html` from the daily snapshot, so readers, crawlers and tools that don’t run JavaScript see the same figures. The 30-day and 90-day ledger links work directly in the saved page. The browser fetches the snapshot before enabling the DIEM calculator. A missing input can render an unavailable reading. An exception in a shared renderer stops the build before publication and leaves the previous release live.
+The daily workflow validates and commits the snapshot and alert state before building the page. A missing input can render an unavailable reading. An exception in a shared renderer leaves the previous release live while GitHub can still deliver alerts from the evidence commit. Until a successful retry, GitHub evidence and alerts may be newer than the website.
+
+The build writes every section into `index.html` from the daily snapshot, so readers, crawlers and tools that don’t run JavaScript see the same figures. The 30-day and 90-day ledger links work directly in the saved page. The browser fetches the snapshot before enabling the DIEM calculator.
 
 ### When matching is incomplete
 
 The Safe transfer index can lag behind Base even when it returns a complete page. For each new UTC day the collector sums verified buyback receipts in wei and checks that total against the independently collected transfers from the buyback Safe to the burn addresses. A mismatch keeps the buyback ledger at its last verified date and block. The monthly check shows Stale, the next eligible scheduled start retries, and verified purchase days remain available. Missing spending details or prices do not delay a verified burn.
 
-For purchases, VVV watch checks the latest day and each side of the 7-day and 30-day comparisons separately. It pauses an estimate if either of these shares exceeds 5% in the period or on the latest day.
+If the Safe service consistently omits a burn, retries alone cannot advance the ledger. A maintainer can verify the transaction on Base and add its hash to `knownBurns` in [the buyback collector](scripts/buybacks.mjs). The collector still checks the receipt, block and daily total. This fallback requires the service to respond. Finding burn hashes in the Base logs directly would remove that dependency for burn discovery.
+
+For purchases, VVV watch checks the latest day and each side of the 7-day and 30-day comparisons separately. Either of these shares above 5% pauses the affected estimate.
 
 - Unmatched USDC divided by all USDC spent by the burn wallet.
 - Unpaired pool burns divided by the combined count of matched and unpaired pool burns.
 
-A new price or swap route can change which transactions qualify even when demand stays the same. A gap confined to the earlier period leaves the current estimate and its valuation multiples available. A gap in the current period also hides figures that depend on that estimate. Total VVV burned and burn cover still use onchain balances. The purchase check shows Pending when a 30-day comparison cannot be graded. Three consecutive pending snapshots open a data issue. The daily transaction counts and [raw evidence](data/burns.json) remain available for review.
+A wallet and swap route can change together. VVV burned outside the tracked pool and buyback Safe then provides a third check. The amount must exceed **both** 5% of non-monthly burns and 5% of the preceding purchase-linked volume. A single day uses the previous seven days’ daily average. Each 7- or 30-day period uses the preceding 7 or 30 days, respectively. Exactly 5% passes. This keeps small unrelated burns from masking a genuine pause. Without a complete baseline, a share above 5% alone pauses the estimate. Older records without `raw.outsideVvv` use `raw.otherVvv` as a conservative upper bound because it includes unpaired pool burns.
+
+[Venice Minds](https://venice.ai/lp/minds) burns currently count as unidentified. From launch through 17 Dec 2026, the largest daily increase in the [Minds factory’s](https://basescan.org/address/0xe7ca6617bcd6177243578572dd2f6fa087d24254#readContract) `globalTotalBurned()` was 20.47 VVV on 22 Nov. At that day’s purchase pace, more than 57.42 VVV from Minds alone could have paused the estimate, roughly three times the peak. By 17 Dec the daily floor had risen to 86.03 VVV. The planned Base discovery work should identify Minds senders separately.
+
+A gap confined to the earlier period leaves the current estimate and its valuation multiples available. A gap in the current period also hides figures that depend on that estimate. When a period passes despite an earlier day of incomplete matching, the page labels the estimate or comparison as partial. Only matched purchases count, so the estimate may be low. Total VVV burned and burn cover still use onchain balances. The purchase check shows Pending when a 30-day comparison cannot be graded. Three consecutive pending snapshots open a data issue. The daily transaction counts and [raw evidence](data/burns.json) remain available for review.
 
 ### Intraday burns and holder valuation
 

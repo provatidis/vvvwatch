@@ -92,10 +92,11 @@ export function classifyPurchases({date, fromBlock, toBlock, blockHash}, payment
   const monthly = sum(burns.filter(e => e.from === safe));
   const total = sum(burns);
   const other = total - salesVvv - monthly;
-  const unpairedPoolBurns = burns.filter(e=>e.from===pool && !matched.has(e.tx)).length;
+  const unpaired = burns.filter(e=>e.from===pool && !matched.has(e.tx));
+  const unpairedPoolBurns = unpaired.length;
   return {...result,unknownReasons,examples,unpairedPoolBurns, burnSales:units(salesVvv,18), burnMonthly:units(monthly,18),
     burnOther:units(other,18), burnTx:sinks.size,
-    raw:{salesVvv:String(salesVvv), monthlyVvv:String(monthly), otherVvv:String(other),
+    raw:{salesVvv:String(salesVvv), monthlyVvv:String(monthly), otherVvv:String(other), outsideVvv:String(other - sum(unpaired)),
       recognizedUsdc:String(recognized), unknownUsdc:String(unknownUsdc)},
     evidenceSha256:digestEvents([...payments,...burns])};
 }

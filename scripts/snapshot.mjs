@@ -16,8 +16,10 @@ if (!process.argv.includes('--compose-only')) {
     const script = fileURLToPath(new URL('./collect-' + name + '.mjs', import.meta.url));
     const run = spawnSync(process.execPath, [script], {stdio: 'inherit'});
     if (run.error || run.status !== 0) {
-      failures.push(name);
-      console.error(name + ' collection failed. Retaining its last verified snapshot.');
+      // The daily burns can reconcile even when the Safe index is behind.
+      const source = name === 'burns' && run.status === 3 ? 'buybacks' : name;
+      failures.push(source);
+      console.error(source + ' collection failed. Retaining its last verified snapshot.');
     }
   }
 }

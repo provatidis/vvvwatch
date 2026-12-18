@@ -143,7 +143,14 @@ async function run() {
   const boundary = bounds.find(d=>d.date === end);
   if (!boundary) throw Error('No end block for buyback collection on '+end);
   const { collectBuybacks } = await import('./buybacks.mjs');
-  current.buybacks = await collectBuybacks(rpc,end,boundary.toBlock,current.buybacks);
+  try {
+    current.buybacks = await collectBuybacks(rpc,end,boundary.toBlock,current.buybacks,days);
+  } catch (error) {
+    // The verified sales days are already saved. Keep both buyback cursors for the retry.
+    console.error('Buybacks: ' + error.message);
+    process.exitCode = 3;
+    return;
+  }
   await saveJSON(file,current);
 }
 

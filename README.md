@@ -21,6 +21,8 @@ The build writes every section into `index.html` from the daily snapshot, so rea
 
 ### When matching is incomplete
 
+The 30-day cover comparison counts monthly buyback transactions in each period. A monthly burn can fall inside the same 30 days as the previous one. On 7 Dec 2026 the latest period included two burns and the preceding period had none. By 9 Dec each period had one. The dashboard keeps every burn on its actual UTC date. It shows the counts only when the receipts match daily Base totals across both periods and both burn breakdowns reconcile.
+
 The Safe transfer index can lag behind Base even when it returns a complete page. For each new UTC day the collector sums verified buyback receipts in wei and checks that total against the independently collected transfers from the buyback Safe to the burn addresses. A mismatch keeps the buyback ledger at its last verified date and block. The monthly check shows Stale, the next eligible scheduled start retries, and verified purchase days remain available. Missing spending details or prices do not delay a verified burn.
 
 If the Safe service consistently omits a burn, retries alone cannot advance the ledger. A maintainer can verify the transaction on Base and add its hash to `knownBurns` in [the buyback collector](scripts/buybacks.mjs). The collector still checks the receipt, block and daily total. This fallback requires the service to respond. Finding burn hashes in the Base logs directly would remove that dependency for burn discovery.
@@ -42,7 +44,9 @@ The buybacks section checks for finalized VVV transfers from Venice’s buyback 
 
 A new burn shows its token amount, UTC time and transaction link. If the last UTC close covered by both daily collectors is more than 72 hours old, the browser pauses Base requests until a fresh daily snapshot arrives. The daily ledger supplies the burn-block valuation and reconciled USDC spending. Burn cover and the other daily figures use completed UTC days.
 
-The holder valuation compares the token value on Venice’s reported circulating supply and on effective supply with estimated purchases at the latest 30-day pace. Each uses the same VVV spot quote. Venice’s API returns a count, so the snapshot records when it was read. The separate figure excluding Venice’s tracked Safes uses their verified balances at the supply close. [Venice circulating supply](https://api.venice.ai/api/v1/vvv/circulatingsupply)
+The holder valuation compares the token value on Venice’s reported circulating supply and on effective supply with estimated purchases at the latest 30-day pace. Both use the same recorded VVV price. [Venice’s API](https://api.venice.ai/api/v1/vvv/circulatingsupply) returns a count, so the snapshot records when it was read. The separate figure excluding Venice’s tracked Safes uses their verified balances at the supply close.
+
+The overview, valuation and DIEM calculator use prices and circulating supply valid when the snapshot was generated. Each observation must be positive, no more than 24 hours old at that point and no more than five minutes ahead of the snapshot clock. Missing or invalid observations leave dependent figures unavailable. A later visit still shows the same calculation with its UTC timestamps. The browser flags each reading over 24 hours old, including when a tab becomes visible again. Without JavaScript, the timestamps and age labels reflect the build.
 
 ### Staking exits
 
@@ -60,7 +64,9 @@ Venice sets the emission rate with a transaction from its control Safe, so an an
 
 The rate comparison uses the same staked supply, Venice share and last 30 days of burns for every row, including “Now”. It divides those burns by 30 days of issuance at each row’s rate. The ledger, checks and headline use actual onchain issuance, so the values can differ after a rate change.
 
-The DIEM calculator first holds the observed rate fixed. If a scheduled cut affects the cost, a second column weights each announced rate by days in the selected holding period, starting at the last UTC close. Missed dates stay visible in the schedule and are excluded from projections. Both scenarios hold collateral requirements, staked supply and available spot prices constant. The buyback budget subtracts forgone rewards from indicative sale proceeds before fees and price impact.
+The DIEM calculator first holds the observed rate fixed. If a scheduled cut affects the cost, a second column weights each announced rate by days in the selected holding period, starting at the last UTC close. Missed dates stay visible in the schedule and are excluded from projections. Both scenarios hold collateral requirements, staked supply and recorded prices constant. The buyback budget subtracts forgone rewards from indicative sale proceeds before fees and price impact.
+
+Break-even use is the dollar value of forgone staking rewards divided by the number of DIEM minted and the days held. It measures how much daily credit would need to replace purchases to offset those rewards. Each scenario checks the unrounded amount against the $1 daily credit limit per DIEM. Above that limit, even using all available credit cannot offset the lost rewards.
 
 ### Vesting and unlocks
 

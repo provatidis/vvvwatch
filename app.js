@@ -1,5 +1,5 @@
 import { holderSummary } from './lib/holders.js';
-import { money, utcMidnight } from './lib/format.js';
+import { money, readingAge, utcMidnight } from './lib/format.js';
 import { drawGauge, overviewFragments } from './lib/overview.js';
 import { buybackPanel, calcResult, empty, ledgerWindow, sectionFragments } from './lib/sections.js';
 import { POLL_INTERVAL, burnNotice, buybackCutoff, createBurnWatch } from './lib/intraday-view.js';
@@ -133,7 +133,13 @@ const watch = createBurnWatch({
 });
 
 function checkWhenVisible(options) {
-  if (!document.hidden) void watch.check(options);
+  if (document.hidden) return;
+  // Update the saved page too, without replacing an in-progress calculation.
+  for (const note of document.querySelectorAll('time > .reading-age')) {
+    const age = readingAge(note.parentElement.dateTime);
+    if (note.textContent !== age) note.textContent = age;
+  }
+  void watch.check(options);
 }
 
 async function fetchSnapshot() {

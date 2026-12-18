@@ -4,6 +4,7 @@ import { VENICE, VVV, SALES, ZERO, DEAD } from '../lib/config.js';
 import { decodeLogs, filters, reconcileCycle, topic, transfer } from './burn-events.mjs';
 import { addressWord, hex, readContractWords } from './rpc.mjs';
 import { burnValueUsd } from '../lib/burn-value.js';
+import { matchBuybackBurns } from '../lib/burn-cover.js';
 import { completeDays } from '../lib/format.js';
 import { readBurnValuation } from './burn-valuation.mjs';
 
@@ -140,22 +141,8 @@ export function reconcileMonthlyBurns(days, cycles, asOf, lastDay) {
   const first = asOf ? seconds(asOf) + 86400 : seconds(days[0]?.date);
   const period = completeDays(days, lastDay, (seconds(lastDay) - first) / 86400 + 1);
   if (!period.length) throw Error('Missing daily burn evidence through ' + lastDay);
-  const seen = new Set();
-  for (const day of period) {
-    let total = 0n;
-    for (const cycle of cycles) {
-      if (cycle.date !== day.date) continue;
-      const wei = cycle.raw?.burnedVvv;
-      if (cycle.burnVerified !== true || typeof wei !== 'string' || !/^[1-9]\d*$/.test(wei) ||
-          !cycle.tx || seen.has(cycle.tx) || !Number.isSafeInteger(cycle.block) ||
-          !(cycle.block >= day.fromBlock && cycle.block <= day.toBlock)) {
-        throw Error('Invalid buyback receipt on ' + day.date);
-      }
-      seen.add(cycle.tx);
-      total += BigInt(wei);
-    }
-    if (day.raw?.monthlyVvv !== String(total)) throw Error('Buyback receipts disagree with Base burns on ' + day.date);
-  }
+  const {error} = matchBuybackBurns(period, cycles);
+  if (error) throw Error(error);
 }
 
 export async function collectBuybacks(rpc, lastDay, endBlock, existing, days) {

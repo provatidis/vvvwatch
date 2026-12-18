@@ -204,6 +204,21 @@ test('the DIEM calculator keeps current-rate costs first and models timely cuts 
   assert.match(priced, /Buyback budget \$1,883 \$1,932/);
 });
 
+test('break-even compares each scenario with the daily cap before rounding', () => {
+  const s = page();
+  s.rules.values.curve = [{supply:40000, rate:365}];
+  const h = {...holderSummary(s), yields:{aprU:0.0625, aprL:0.03125}};
+  const show = pVVV => text(calcResult(s, {...h, pVVV}, CALC_DEFAULTS));
+  assert.match(show(32), /Break-even use per DIEM \$1\.00\/day/);
+  assert.match(show(32), /Credit value after lost rewards \$0 /);
+  const above = show(32.032); // $1.001/day at the current rate, below $1 after scheduled cuts.
+  assert.match(above, /Above \$1\/day cap \$0\.58\/day/);
+  assert.match(show(32.04), /Credit value after lost rewards −\$0\.46/);
+  assert.match(above, /offsets lost staking rewards/);
+  assert.match(show(80), /Above \$1\/day cap Above \$1\/day cap/);
+  assert.doesNotMatch(show(null), /Break-even|Above \$1\/day cap/);
+});
+
 test('costs depend on the inputs, with one column for identical yields and no invented prices', () => {
   const s = page();
   s.prices = {diem: {asOf:'2026-12-16T00:00:00Z'}};

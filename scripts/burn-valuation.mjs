@@ -21,9 +21,8 @@ function words(data, length) {
   return data.slice(2).match(/.{64}/g).map(w => BigInt('0x' + w));
 }
 
-function observedAt(seconds, timestamp) {
-  // Both inputs must be current within 20 minutes of the burn block.
-  if (seconds <= 0n || seconds > BigInt(timestamp) || BigInt(timestamp) - seconds > 1200n) {
+function observedAt(seconds, timestamp, maxAgeSeconds) {
+  if (seconds <= 0n || seconds > BigInt(timestamp) || BigInt(timestamp) - seconds > maxAgeSeconds) {
     throw Error('Burn-price observation is stale or in the future');
   }
   return new Date(Number(seconds)*1000).toISOString();
@@ -49,8 +48,9 @@ export async function readBurnValuation(rpc, cycle) {
   if (reserveWeth === 0n || reserveVvv === 0n || words(decimals,1)[0] !== 8n ||
       answer === 0n || BigInt.asIntN(256,answer) <= 0n || roundId === 0n ||
       answeredInRound < roundId || started === 0n || started > updated) throw Error('Invalid burn-price inputs');
-  const poolUpdatedAt = observedAt(poolTime,cycle.timestamp);
-  const oracleUpdatedAt = observedAt(updated,cycle.timestamp);
+  const poolUpdatedAt = observedAt(poolTime,cycle.timestamp,20n * 60n);
+  // Allow ten minutes of reporting delay beyond Chainlink's 20-minute ETH/USD heartbeat.
+  const oracleUpdatedAt = observedAt(updated,cycle.timestamp,30n * 60n);
   // WETH and VVV both use 18 decimals. The reserve ratio is the marginal pool price before fees.
   const priceUsd = Number(reserveWeth * answer) / Number(reserveVvv * 100000000n);
   const usd = Number(BigInt(cycle.raw.burnedVvv)) / 1e18 * priceUsd;

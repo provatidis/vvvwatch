@@ -14,8 +14,8 @@
       "incident": null
     },
     "exits": {
-      "state": "watch",
-      "incident": "check-exits-2026-12-10"
+      "state": "healthy",
+      "incident": null
     },
     "diem": {
       "state": "healthy",
@@ -58,7 +58,15 @@
           "dailySpendUsdc": 42963.056071428575,
           "start": "2026-12-09"
         },
-        "2026-12-16": false
+        "2026-12-16": false,
+        "2026-12-17": {
+          "block": 71808121,
+          "low": true,
+          "days": 0.8738065348495959,
+          "balanceUsdc": 33078.975596,
+          "dailySpendUsdc": 37856.17785714286,
+          "start": "2026-12-11"
+        }
       }
     },
     "trackedSafes": {
@@ -68,8 +76,8 @@
     "pageGaps": {}
   },
   "cursors": {
-    "monthly": "2026-12-16",
-    "rules": "2026-12-16",
+    "monthly": "2026-12-17",
+    "rules": "2026-12-17",
     "evidenceFrom": "2026-11-22"
   },
   "issues": {
@@ -85,14 +93,20 @@
       "once": true
     },
     "check-exits-2026-12-10": {
-      "title": "Staking exits · Watch",
-      "body": "504,082 VVV entered cooldown in 7 days (1.55% of ending stake), versus 152,377 VVV the week before. With 262,857 VVV added, active stake fell 241,225 VVV (0.74%). The largest request (10 Dec) made up 60.2% of exits.\n\nCompleted UTC day: 2026-12-16.\n\nExits exceeded this week’s total in 2 of the previous six weeks.\n\nSeparately, stakers withdrew 175,647 VVV this week. That VVV already left active stake when its cooldown began.\n\nA large request leaves the seven-day total a week later, even if nobody restakes. By then its cooldown is over and that VVV can be withdrawn.\n\nNeither a cooldown request nor a withdrawal proves a sale.\n\nThe bot closes this issue when a fresh reading shows VVV entering cooldown over seven days at 1.5% or less of ending staked supply.\n\n[How to verify](https://github.com/provatidis/vvvwatch#staking-exits)",
-      "open": true
+      "title": "Staking exits · Below Watch line",
+      "body": "115,826 VVV entered cooldown in 7 days (0.36% of ending stake), versus 502,859 VVV the week before. With 242,579 VVV added, active stake rose 126,753 VVV (0.39%). The largest request (11 Dec) made up 56.1% of exits.\n\nCompleted UTC day: 2026-12-17.\n\nExits exceeded this week’s total in 3 of the previous six weeks.\n\nSeparately, stakers withdrew 140,554 VVV this week. That VVV already left active stake when its cooldown began.\n\nA large request leaves the seven-day total a week later, even if nobody restakes. By then its cooldown is over and that VVV can be withdrawn.\n\nNeither a cooldown request nor a withdrawal proves a sale.\n\nThe bot closes this issue when a fresh reading shows VVV entering cooldown over seven days at 1.5% or less of ending staked supply.\n\n[How to verify](https://github.com/provatidis/vvvwatch#staking-exits)",
+      "open": false
     },
     "runway-2026-12-15": {
       "title": "Burn wallet below one day of funding · 2026-12-15",
       "body": "The [0xe3157fc487c8d17bc4e7dc09c8186df657f682e7](https://basescan.org/address/0xe3157fc487c8d17bc4e7dc09c8186df657f682e7) burn wallet closed at 33,373.415596 USDC, or 0.776793 days at its average spend of 42,963.056071 USDC per day from 2026-12-09 through 2026-12-15 UTC.\n\n[Closing Base block](https://basescan.org/block/70944121)",
       "open": false,
+      "once": true
+    },
+    "runway-2026-12-17": {
+      "title": "Burn wallet below one day of funding · 2026-12-17",
+      "body": "The [0xe3157fc487c8d17bc4e7dc09c8186df657f682e7](https://basescan.org/address/0xe3157fc487c8d17bc4e7dc09c8186df657f682e7) burn wallet closed at 33,078.975596 USDC, or 0.873807 days at its average spend of 37,856.177857 USDC per day from 2026-12-11 through 2026-12-17 UTC.\n\nThe bot closes this issue once the wallet closes a UTC day with at least one day of funding.\n\n[Closing Base block](https://basescan.org/block/71808121)",
+      "open": true,
       "once": true
     }
   }

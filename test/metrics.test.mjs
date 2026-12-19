@@ -246,7 +246,7 @@ test('purchase pace and burn shares use the same complete window and require att
       openingUsdc:'100',incomingUsdc:'10',closingUsdc:'100',recognizedUsdc:'10',unknownUsdc:'0'}
   }))};
   const block=days[0].fromBlock;
-  const cycle={date:days[0].date,block,blockHash:'burn',burnVerified:true,burnedVvv:10,raw:{burnedVvv:wei(10)},
+  const cycle={date:days[0].date,block,blockHash:'burn',tx:'0x'+'ab'.repeat(32),burnVerified:true,burnedVvv:10,raw:{burnedVvv:wei(10)},
     valuation:{block,blockHash:'burn',usd:120,priceUsd:12}};
   const buybacks={asOf:end,cycles:[cycle]};
   const window=()=>makeSnapshot({...protocol,days},{...burns,sales,buybacks},context,{now}).sales.window30;

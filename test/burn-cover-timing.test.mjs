@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { burnCounts, burnTimingNote } from '../lib/burn-cover.js';
+import { holderSummary } from '../lib/holders.js';
 import { dayOffset, makeSnapshot } from '../lib/metrics.js';
 import { overviewFragments } from '../lib/overview.js';
 import { holderPanels } from '../lib/sections.js';
@@ -10,10 +11,11 @@ const archive = async name => JSON.parse(await readFile(new URL('../data/' + nam
 const [protocol, burns] = await Promise.all(['protocol', 'burns'].map(archive));
 
 function replay(lastDay) {
-  const days = protocol.days.filter(day => day.date <= lastDay).slice(-60);
+  const days = protocol.days.filter(day => day.date <= lastDay).slice(-90);
+  const rules = {asOf:lastDay, values:days.at(-1).parameters};
   const buybacks = {...burns.buybacks, asOf:lastDay, endBlock:days.at(-1).toBlock};
   const now = new Date(dayOffset(lastDay, 1) + 'T08:00:00Z');
-  return makeSnapshot({lastDay, days, rules:{}}, {lastDay, sales:burns.sales, buybacks}, {}, {now});
+  return makeSnapshot({lastDay, days, rules}, {lastDay, sales:burns.sales, buybacks}, {}, {now});
 }
 
 test('the 9 Nov burn leaves the latest 30 days two days after the 7 Dec burn enters', () => {
@@ -28,8 +30,23 @@ test('the 9 Nov burn leaves the latest 30 days two days after the 7 Dec burn ent
   }
   const hero = overviewFragments(replay('2026-12-07'));
   assert.match(hero['cover-drivers'], /two monthly burns in the last 30 days and none in the preceding 30/);
-  assert.match(holderPanels(replay('2026-12-07'))['holders-panel'], /2 monthly burns in 30 days/);
+  assert.doesNotMatch(holderPanels(replay('2026-12-07'))['holders-panel'], /2 monthly burns in 30 days/);
   assert.equal(burnTimingNote(replay('2026-12-09')), 'Each 30-day period included one monthly buyback burn.');
+});
+
+test('the 90-day holder scenario stays separate from the observed 30-day buyback swing', () => {
+  for (const [end, rate30, rate90, net] of [
+    ['2026-12-06', '0.82', '0.67', '1.79'],
+    ['2026-12-07', '1.16', '0.70', '1.76'],
+    ['2026-12-09', '0.87', '0.71', '1.75']
+  ]) {
+    const s = replay(end), h = holderSummary(s);
+    assert.equal((s.supply.windows[30].burned * 36500 / 30 / s.supply.effective).toFixed(2), rate30);
+    assert.equal((100 * h.value.burnRate).toFixed(2), rate90);
+    assert.equal((100 * h.g).toFixed(2), net);
+    assert.equal(h.value.salesShare, null);
+    assert.notEqual(h.g, s.supply.windows[90].annualized);
+  }
 });
 
 test('zero monthly burns requires verified zero totals throughout the period', () => {

@@ -16,7 +16,8 @@ const diemSupply = 37415.25170306601;
 const snapshot = {
   rules: {values: {emissionRatePerYear: 2_000_000, venicePct: 0, venicePctLocked: 0.2, cooldown: 604800, diemCooldown: 86400, curve}},
   supply: {staked: 33055156.92123372, locked: 8603669.402561754, effective: 81281991.79892865,
-    windows: {30: {minted: 164385.46423135465, burned: 53491.07202068587, annualized: 0.016621866013088276, end: '2026-11-22'}}},
+    windows: {30: {minted: 164385.46423135465, burned: 53491.07202068587, annualized: 0.016621866013088276, end: '2026-11-22'},
+      90: {start:'2026-08-25', end:'2026-11-22', burned:130735.77514623756}}},
   lastDay: '2026-11-22', evidence: {endBlock: 61008121},
   sales: {window30: {end: '2026-11-22', annualizedUsd: 141287558, totalBurnShare: 0.09820317816183885}},
   treasury: {walletsAsOf: '2026-11-22', walletsBlock: 61008121, trackedSafeTotal: 32350634.522800673},
@@ -31,19 +32,56 @@ test('staking rates split emissions the way StakingV2 does', () => {
   near(y.aprL, 0.0484, 0.0001);
   near(y.aprL / y.aprU, 0.8, 1e-12);
   const h = holderSummary(snapshot, now);
-  near(h.share.unstaked, -0.0164, 0.0001);
-  near(h.share.staked, 0.0432, 0.0001);
-  near(h.share.locked, 0.0313, 0.0001);
+  near(h.g, 0.01808265, 1e-8);
+  near(h.share.unstaked, -0.01776148, 1e-8);
+  near(h.share.staked, 0.04166880, 1e-8);
+  near(h.share.locked, 0.02978274, 1e-8);
   assert.equal(h.cooldownDays, 7);
 });
 
-test('holder value uses the 30-day pace and both market-value bases', () => {
+test('holder value uses 90 days of burns and the current rate but prices both multiples at the 30-day pace', () => {
   const v = holderSummary(snapshot, now).value;
-  near(v.burnRate, 0.0080, 0.0001);
-  near(v.emitRate, 0.0246, 0.0001);
+  near(v.burnRate, 0.0065230463, 1e-9);
+  near(v.emitRate, 2e6 / snapshot.supply.effective, 1e-12);
   near(v.psAll, 14.62, 0.01);
   near(v.psExVenice, 8.80, 0.01);
-  near(v.salesShare, 0.0982, 0.0001);
+  assert.equal(v.salesShare, null); // The earlier snapshot has only a 30-day purchase summary.
+});
+
+test('rate changes apply immediately and the share calculation does not use either historical net rate', () => {
+  const s = structuredClone(snapshot);
+  const w = s.supply.windows;
+  s.rules.values.emissionRatePerYear = 1.8e6;
+  w[30].annualized = w[90].annualized = 0.5;
+  w[90].minted = 3e6 * 90 / 365;
+  w[90].burned = 2e6 * 90 / 365;
+  const h = holderSummary(s, now);
+  near(h.g, -200000 / s.supply.effective, 1e-12);
+  assert.ok(h.share.unstaked > 0);
+  w[90].burned = 1.8e6 * 90 / 365;
+  assert.equal(holderSummary(s, now).share.unstaked, 0);
+  w[90].burned = 0;
+  near(holderSummary(s, now).g, 1.8e6 / s.supply.effective, 1e-12);
+  s.rules.values.emissionRatePerYear = 0;
+  assert.equal(holderSummary(s, now).g, 0);
+});
+
+test('missing or misaligned inputs cannot silently revert to 30 days or imply zero dilution', () => {
+  for (const change of [
+    s => { delete s.supply.windows[90]; },
+    s => { s.supply.windows[90].start = '2026-08-26'; },
+    s => { s.supply.windows[90].end = '2026-11-21'; },
+    s => { s.supply.windows[90].burned = -1; },
+    s => { s.supply.effective = 0; },
+    s => { s.rules.asOf = '2026-11-21'; },
+    s => { delete s.rules.values.emissionRatePerYear; }
+  ]) {
+    const s = structuredClone(snapshot);
+    change(s);
+    const h = holderSummary(s, now);
+    assert.equal(h.g, null);
+    assert.deepEqual(h.share, {unstaked:null, staked:null, locked:null});
+  }
 });
 
 test('wallet totals must cover the entire cohort at the supply close', () => {

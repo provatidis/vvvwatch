@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { holderBurnCount } from '../lib/burn-cover.js';
 import { holderValue, purchaseBurns } from '../lib/holders.js';
 import { dayOffset, makeSnapshot } from '../lib/metrics.js';
 import { holderPanels, salesPanel } from '../lib/sections.js';
@@ -58,6 +59,60 @@ test('a stale buyback source leaves only the purchase-linked budget available', 
   assert.equal(purchaseBurns(s), null);
 });
 
+test('the 90-day count includes both boundary dates and counts receipts even without prices', () => {
+  const s = snapshot(({cycle}) => { cycle.valuation = null; });
+  assert.equal(holderValue(s).salesShare, null);
+  assert.equal(holderBurnCount(s), 1);
+  assert.match(holderPanels(s)['holders-panel'], /90-day pace\. Includes 1 monthly burn\./);
+
+  const first = s.buybacks.cycles[0];
+  const days = s.sales.days;
+  const last = days.at(-1);
+  last.raw.monthlyVvv = wei(10);
+  last.raw.salesVvv = wei(10);
+  last.burnMonthly = last.burnSales = 10;
+  const amounts = s.supply.windows[90].burnAttribution;
+  amounts.burnMonthly += 10;
+  amounts.burnSales -= 10;
+  for (const [i, day, value] of [[1, days[0], 10], [2, last, 6], [3, last, 4]]) {
+    s.buybacks.cycles.push({...first, tx:'0x' + String(i).repeat(64), date:day.date,
+      block:day.fromBlock, burnedVvv:value, raw:{burnedVvv:wei(value)}});
+  }
+  assert.equal(holderBurnCount(s), 3); // The receipt immediately before the period is excluded.
+  assert.match(holderPanels(s)['holders-panel'], /Includes 3 monthly burns\./);
+});
+
+test('show zero monthly burns only when the full 90 days reconcile', () => {
+  const zero = snapshot(({sales, buybacks}) => {
+    sales[1].burnSales = 20;
+    sales[1].burnMonthly = 0;
+    sales[1].raw.salesVvv = wei(20);
+    sales[1].raw.monthlyVvv = '0';
+    buybacks.cycles = [];
+  });
+  assert.equal(holderBurnCount(zero), 0);
+  assert.match(holderPanels(zero)['holders-panel'], /Includes no monthly burns\./);
+  const healthy = snapshot();
+  for (const change of [
+    s => { s.sales.days.splice(0, 2); },
+    s => { s.sources.buybacks.ok = false; },
+    s => { s.sources.sales.asOf = dayOffset(lastDay, -1); },
+    s => { s.buybacks.asOf = dayOffset(lastDay, -1); },
+    s => { s.buybacks.cycles = []; },
+    s => { s.buybacks.cycles.push(s.buybacks.cycles[0]); },
+    s => { s.buybacks.cycles[0].raw.burnedVvv = String(BigInt(wei(10)) - 1n); },
+    s => { s.supply.windows[90].start = '2026-09-21'; },
+    s => { s.supply.windows[90].burnAttribution = null; },
+    s => { s.supply.windows[90].burned++; },
+    s => { s.supply.windows[90].burnAttribution.burnMonthly++; s.supply.windows[90].burnAttribution.burnSales--; }
+  ]) {
+    const s = structuredClone(healthy);
+    change(s);
+    assert.equal(holderBurnCount(s), null, String(change));
+    assert.doesNotMatch(holderPanels(s)['holders-panel'], /Includes (?:\d+|no) monthly burn/);
+  }
+});
+
 test('the 90-day ratio requires aligned dates, exact burn evidence and verified burn-time prices', () => {
   for (const change of [
     ({sales}) => sales.pop(),
@@ -96,10 +151,27 @@ test('holder and purchase panels explain the cutoff and show the same auditable 
   const [worth, sales] = panels(s);
   assert.match(worth, /Burns as share of estimated purchases<\/span><strong>6%/);
   assert.match(worth, /last 30 days’ pace/);
-  assert.match(sales, /\$15,000 in estimated purchases from 22 Sept? 2026 through 20 Dec 2026 UTC/);
+  assert.match(sales, /\$15K in estimated purchases from 22 Sept? 2026 through 20 Dec 2026 UTC/);
   assert.match(sales, /5%.*\$750 allocated to burns.*6%.*\$150 in monthly burns/);
   s.supply.windows[90].start = '2026-09-21';
   assert.equal(holderValue(s).salesShare, null);
+});
+
+test('only the displayed 90-day dollar amounts are rounded', () => {
+  const s = snapshot();
+  const w = s.sales.window90;
+  w.estimatedUsd = 38192832;
+  w.burnUsdc = 2215184;
+  w.monthlyBurnUsd = 1414499.049;
+  w.programmaticBurnShare = w.burnUsdc / w.estimatedUsd;
+  w.totalBurnShare = (w.burnUsdc + w.monthlyBurnUsd) / w.estimatedUsd;
+  const original = structuredClone(w);
+  const panel = salesPanel(s);
+  assert.match(panel, /\$38\.19M in estimated purchases/);
+  assert.match(panel, /\$2\.22M allocated to burns/);
+  assert.match(panel, /Adds \$1\.41M in monthly burns/);
+  assert.equal(holderValue(s).salesShare, original.totalBurnShare);
+  assert.deepEqual(w, original);
 });
 
 test('one unmatched day outside 30 days still discloses partial 90-day coverage', () => {

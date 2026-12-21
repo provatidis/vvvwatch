@@ -10,14 +10,15 @@ const curve = [{supply: 37500, rate: 467.6681153346494}, {supply: 38000, rate: 4
 const near = (actual, expected, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not within ${tolerance} of ${expected}`);
 const text = html => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-// 40M staked gives round staking rates. Burns are 37.5% of 30 days of issuance at 2M a year.
+// 40M staked gives round staking rates. The last 30 days have a different burn pace.
 const page = (rate = 2_000_000, lastDay = end) => ({
   lastDay,
   rules: {asOf: lastDay, changes: [], policy: [],
     values: {emissionRatePerYear: rate, venicePct: 0, venicePctLocked: 0.2, cooldown: 604800, diemCooldown: 86400, curve},
     ...(scheduledEmissions(rate, lastDay) ? {scheduledEmissions: scheduledEmissions(rate, lastDay)} : {})},
   supply: {staked: 40_000_000, locked: 8_500_000, effective: 81_000_000,
-    windows: {30: {minted: 2e6 * 30 / 365, burned: 0.375 * 2e6 * 30 / 365, ratio: 0.375, annualized: 0.0156, end: lastDay}}},
+    windows: {30: {minted: 2e6 * 30 / 365, burned: 0.5 * 2e6 * 30 / 365, ratio: 0.5, end: lastDay},
+      90: {start:dayOffset(lastDay,-89), end:lastDay, burned:0.375 * 2e6 * 90 / 365}}},
   diem: {supply: 37200, target: 40000}
 });
 
@@ -83,7 +84,8 @@ test('each cut is shown with the staking rate and burn cover it would give today
   [0.045, 0.0375, 0.025].forEach((rate, i) => near(outlook[i].aprU, rate));
   [0.375 * 2 / 1.8, 0.5, 0.75].forEach((cover, i) => near(outlook[i].cover, cover));
   const panel = text(holderPanels(s)['holders-panel']);
-  assert.match(panel, /Announced emission cuts When VVV issued a year Staking rate Burn cover Now 2M 5% 37\.5% From 5 Jan 2027 1\.8M 4\.5% 41\.7% From 5 Feb 2027 1\.5M 3\.75% 50% From 5 Mar 2027 1M 2\.5% 75%/);
+  assert.match(panel, /Announced emission cuts When VVV issued a year Staking rate Cover at this rate Now 2M 5% 37\.5% From 5 Jan 2027 1\.8M 4\.5% 41\.7% From 5 Feb 2027 1\.5M 3\.75% 50% From 5 Mar 2027 1M 2\.5% 75%/);
+  assert.match(panel, /90-day burn pace fixed/);
   assert.match(panel, /Venice announced these cuts on 9 Dec 2026\. Each takes effect when its control Safe changes the rate onchain\./);
   assert.match(holderPanels(s)['holders-panel'], /<a [^>]*href="https:\/\/x\.com\/VeniceAI\/status\/2130709373551038904"/);
 });
@@ -251,8 +253,8 @@ test('a missed cut stays visible but never enters projected costs', () => {
 
 test('the rate comparison never uses mixed-rate historical issuance for its baseline', () => {
   const s = page(1.8e6, '2027-01-05');
-  const w = s.supply.windows[30];
-  w.minted = (29 * 2e6 + 1.8e6) / 365;
+  const w = s.supply.windows[90];
+  w.minted = (89 * 2e6 + 1.8e6) / 365;
   w.ratio = w.burned / w.minted;
   const panel = text(holderPanels(s)['holders-panel']);
   assert.match(panel, /Now 1\.8M 4\.5% 41\.7%/);

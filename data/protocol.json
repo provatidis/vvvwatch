@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T07:54:02.162Z",
+  "generatedAt": "2026-12-21T11:33:06.626Z",
   "lastDay": "2026-12-20",
   "source": {
     "name": "Base mainnet · finalized UTC closing blocks",
@@ -18,7 +18,7 @@
   },
   "coverage": {
     "firstClosingCheckpoint": "2026-07-17",
-    "verifiedFlowDays": 118,
+    "verifiedFlowDays": 119,
     "verifiedAuditDays": 118
   },
   "days": [
@@ -4152,20 +4152,21 @@
         "vvvOwner": "0x321b7ff75154472b18edb199033ff4d116f340ff",
         "diemCooldown": 86400
       },
-      "mintVenice": null,
-      "mintStakers": null,
-      "mintOther": null,
-      "stakedIn": null,
-      "exitsStarted": null,
-      "exitsFinalized": null,
-      "diemMinted": null,
-      "diemBurned": null,
-      "unexpectedMints": null,
-      "flowsVerified": false,
+      "mintVenice": 361.4755925259453,
+      "mintStakers": 6489.424965566393,
+      "mintOther": 0,
+      "stakedIn": 21217.353396018094,
+      "exitsStarted": 124070.97594705786,
+      "exitsFinalized": 158921.91432700073,
+      "diemMinted": 137.75165618960142,
+      "diemBurned": 199.62870021553817,
+      "unexpectedMints": [],
+      "flowsVerified": true,
       "ruleEvents": [],
       "externalOutflow": 0,
       "largeOutflows": [],
-      "auditVerified": true
+      "auditVerified": true,
+      "largestExit": 90419.93309401126
     },
     {
       "date": "2026-09-18",
@@ -11482,5 +11483,5 @@
       "sourceUrl": "https://x.com/VeniceAI/status/2130709373551038904"
     }
   ],
-  "repairCursor": "2026-09-16"
+  "repairCursor": "2026-09-17"
 }

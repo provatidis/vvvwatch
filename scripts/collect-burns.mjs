@@ -99,7 +99,7 @@ async function run() {
   const current = await readJSON(file,empty());
   const rpc = createRpc();
   const logsRpc = createRpc({customUrl:process.env.BASE_RPC_URL || 'https://base-rpc.publicnode.com'});
-  const alternate = createRpc({customUrl:'https://rpc.nodeflare.app/base/public'});
+  const alternate = createRpc({customUrl:'https://base.rpc.blxrbdn.com'});
   const proto = await readJSON(dataFile('protocol.json'),{days:[]});
   const states = new Map(proto.days.map((d,i)=>[d.date,{...d,openingUsdc:proto.days[i-1]?.raw?.burnWalletUsdc}]));
   const bounds = process.env.BURN_BOUNDARIES ? boundariesFromCache(JSON.parse(await readFile(process.env.BURN_BOUNDARIES,'utf8')))

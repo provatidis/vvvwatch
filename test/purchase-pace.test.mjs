@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { dayOffset, makeSnapshot } from '../lib/metrics.js';
+import { creditOfferNote, creditOffers } from '../lib/purchase-mix.js';
 import { salesPanel } from '../lib/sections.js';
 
 const end = '2026-12-16';
@@ -58,7 +59,7 @@ test('the purchases panel shows the 7-day pace beside the 30-day pace', () => {
     /<span class="datum-note">7-day estimate × 365 \/ 7<\/span>/);
 });
 
-test('promotion notes show each credit offer and its maximum only inside the sales window', () => {
+test('promotion notes show each credit offer and its maximum throughout both compared periods', () => {
   const panel = snapshot(purchases());
   const html = salesPanel(panel);
   assert.match(html, /2131136919186870561">up to 50% on 10 Dec 2026<\/a> and .*2133211720693019053">up to 25% on 16 Dec 2026<\/a>/);
@@ -74,10 +75,19 @@ test('promotion notes show each credit offer and its maximum only inside the sal
     assert.match(on(day), /up to 50% on 10 Dec 2026/);
     assert.doesNotMatch(on(day), /up to 25%|2131476636151517640/);
   }
-  assert.match(on('2027-01-08'), /up to 50%.*up to 25%/);
-  assert.doesNotMatch(on('2027-01-09'), /up to 50%/);
-  assert.match(on('2027-01-14'), /up to 25% on 16 Dec 2026/);
-  assert.doesNotMatch(on('2027-01-15'), /credit discounts/);
+  // The offers enter the earlier period on 9 and 15 January and leave it 30 days later.
+  for (const day of ['2027-01-08', '2027-01-09', '2027-01-14', '2027-01-15', '2027-02-07']) {
+    assert.match(on(day), /up to 50% on 10 Dec 2026<\/a> and .*up to 25% on 16 Dec 2026/);
+  }
+  assert.doesNotMatch(on('2027-02-08'), /up to 50%/);
+  assert.match(on('2027-02-13'), /up to 25% on 16 Dec 2026/);
+  assert.doesNotMatch(on('2027-02-14'), /credit discounts/);
+  // Whenever the check mentions a discount, the panel links the announcement.
+  for (let day = '2026-12-01'; day <= '2027-02-20'; day = dayOffset(day, 1)) {
+    const w = {start:dayOffset(day,-29), end:day}, {recent, prior} = creditOffers(w);
+    assert.equal(Boolean(creditOfferNote(w)), /credit discounts/.test(on(day)), day);
+    for (const offer of [...prior, ...recent]) assert.ok(on(day).includes(offer.url), day);
+  }
 });
 
 test('the weekly split needs two aligned weeks of reconciled product values', () => {
@@ -93,4 +103,39 @@ test('the weekly split needs two aligned weeks of reconciled product values', ()
   days.at(-1).pro = null;
   assert.doesNotMatch(result(), /Credits \+50%|Subscriptions −25%/);
   assert.doesNotMatch(salesPanel(snapshot(days.slice(-7))), /Subscriptions −25%/);
+});
+
+test('the purchase check separates 30-day changes in credits and subscriptions without changing its grade', () => {
+  // Credits go from 2 to 3 packs a day and Pro from 4 to 3 subscriptions a day.
+  const build = (last, edit = () => {}) => {
+    const days = Array.from({length: 60}, (_, i) => {
+      const pro = i < 30 ? 4 : 3, credits = i < 30 ? 2 : 3;
+      return {...purchases()[0], date: dayOffset(last, i - 59), pro, credits, estimatedUsd: 18 * pro + 100 * credits};
+    });
+    edit(days);
+    const series = days.map((day, i) => ({...rows[0], date: day.date, fromBlock: i * 10 + 1, toBlock: i * 10 + 10}));
+    return makeSnapshot({...protocol, days: series, lastDay: last}, {lastDay: last, buybacks: {asOf: last, cycles: []}, sales: {days}},
+      {utilization: null, prices: null}, {now: new Date(dayOffset(last, 1) + 'T10:31:00Z')}).checks.find(check => check.id === 'sales');
+  };
+  const total = 'Estimated purchase value rose 30.1% versus the preceding 30 days.';
+  const split = ' Credit value rose 50.0% and subscription value fell 25.0%.';
+  assert.deepEqual([build('2026-12-09').text, build('2026-12-09').state], [total + split, 'healthy']);
+  assert.equal(build('2026-12-21').text, total + split +
+    ' Venice advertised credit discounts in the last 30 days. The estimate uses list prices, so it does not reflect them.');
+  assert.equal(build('2026-12-21').state, 'healthy');
+  // One day whose total disagrees with its product counts removes the split and keeps the comparison.
+  const mismatch = build('2026-12-09', days => { days[0].estimatedUsd += 1; });
+  assert.match(mismatch.text, /^Estimated purchase value rose 30\.\d% versus the preceding 30 days\.$/);
+  assert.equal(mismatch.state, 'healthy');
+});
+
+test('the discount note names the compared period in which an offer was advertised', () => {
+  const on = end => creditOfferNote({start: dayOffset(end, -29), end});
+  assert.equal(on('2026-12-09'), '');
+  for (const day of ['2026-12-10', '2027-01-08']) assert.match(on(day), /discounts in the last 30 days\./);
+  // The first offer moves into the earlier period on 9 January. The second follows on 15 January.
+  for (const day of ['2027-01-09', '2027-01-14']) assert.match(on(day), /discounts in both periods\./);
+  for (const day of ['2027-01-15', '2027-02-13']) assert.match(on(day), /discounts in the preceding 30 days\./);
+  assert.equal(on('2027-02-14'), '');
+  assert.equal(creditOfferNote(null), '');
 });

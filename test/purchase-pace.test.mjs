@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { dayOffset, makeSnapshot } from '../lib/metrics.js';
-import { creditOfferNote } from '../lib/purchase-mix.js';
+import { creditOfferNote, creditOffers } from '../lib/purchase-mix.js';
 import { salesPanel } from '../lib/sections.js';
 
 const end = '2026-12-16';
@@ -59,7 +59,7 @@ test('the purchases panel shows the 7-day pace beside the 30-day pace', () => {
     /<span class="datum-note">7-day estimate × 365 \/ 7<\/span>/);
 });
 
-test('promotion notes show each credit offer and its maximum only inside the sales window', () => {
+test('promotion notes show each credit offer and its maximum throughout both compared periods', () => {
   const panel = snapshot(purchases());
   const html = salesPanel(panel);
   assert.match(html, /2131136919186870561">up to 50% on 10 Dec 2026<\/a> and .*2133211720693019053">up to 25% on 16 Dec 2026<\/a>/);
@@ -75,10 +75,19 @@ test('promotion notes show each credit offer and its maximum only inside the sal
     assert.match(on(day), /up to 50% on 10 Dec 2026/);
     assert.doesNotMatch(on(day), /up to 25%|2131476636151517640/);
   }
-  assert.match(on('2027-01-08'), /up to 50%.*up to 25%/);
-  assert.doesNotMatch(on('2027-01-09'), /up to 50%/);
-  assert.match(on('2027-01-14'), /up to 25% on 16 Dec 2026/);
-  assert.doesNotMatch(on('2027-01-15'), /credit discounts/);
+  // The offers enter the earlier period on 9 and 15 January and leave it 30 days later.
+  for (const day of ['2027-01-08', '2027-01-09', '2027-01-14', '2027-01-15', '2027-02-07']) {
+    assert.match(on(day), /up to 50% on 10 Dec 2026<\/a> and .*up to 25% on 16 Dec 2026/);
+  }
+  assert.doesNotMatch(on('2027-02-08'), /up to 50%/);
+  assert.match(on('2027-02-13'), /up to 25% on 16 Dec 2026/);
+  assert.doesNotMatch(on('2027-02-14'), /credit discounts/);
+  // Whenever the check mentions a discount, the panel links the announcement.
+  for (let day = '2026-12-01'; day <= '2027-02-20'; day = dayOffset(day, 1)) {
+    const w = {start:dayOffset(day,-29), end:day}, {recent, prior} = creditOffers(w);
+    assert.equal(Boolean(creditOfferNote(w)), /credit discounts/.test(on(day)), day);
+    for (const offer of [...prior, ...recent]) assert.ok(on(day).includes(offer.url), day);
+  }
 });
 
 test('the weekly split needs two aligned weeks of reconciled product values', () => {

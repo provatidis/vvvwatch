@@ -69,7 +69,8 @@
         },
         "2026-12-18": false,
         "2026-12-19": false,
-        "2026-12-20": false
+        "2026-12-20": false,
+        "2026-12-21": false
       }
     },
     "trackedSafes": {
@@ -79,8 +80,8 @@
     "pageGaps": {}
   },
   "cursors": {
-    "monthly": "2026-12-20",
-    "rules": "2026-12-20",
+    "monthly": "2026-12-21",
+    "rules": "2026-12-21",
     "evidenceFrom": "2026-11-22"
   },
   "issues": {

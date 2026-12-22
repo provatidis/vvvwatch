@@ -63,6 +63,16 @@ test('tries a second provider and avoids scanning until a new block is finalized
   await assert.rejects(readFinalizedBurns({afterBlock:tip+1,fetcher}));
 });
 
+test('a first provider whose finalized block is behind the snapshot hands the whole scan to the second', async () => {
+  const log = makeLog(tip,105,0,5);
+  const behind = {number:hex(afterBlock-1), hash:hash(afterBlock-1), timestamp:hex(ts)};
+  const {calls,fetcher} = fixture([log], (method,_params,url) =>
+    url.includes('publicnode') && method === 'eth_getBlockByNumber' ? behind : undefined);
+  assert.deepEqual(await readFinalizedBurns({afterBlock,fetcher}),
+    {throughBlock:tip,events:[{tx:hash(105),block:tip,timestamp:ts+tip,amount:'5'}]});
+  assert.ok(calls.filter(c => c.method === 'eth_getLogs').every(c => !c.url.includes('publicnode')));
+});
+
 test('rejects a wrong chain, unavailable range, removed log, failed receipt, or mismatched evidence', async () => {
   const log = makeLog(tip,123,1,77);
   const receipt = {status:'0x1',transactionHash:log.transactionHash,blockNumber:log.blockNumber,blockHash:log.blockHash,logs:[log]};

@@ -51,7 +51,7 @@ The purchase ratio needs 90 aligned purchase and supply days, reconciled Base re
 
 ### Intraday burns and holder valuation
 
-The buybacks section checks for finalized VVV transfers from Venice’s buyback Safe to the zero or dead address. Your browser checks on page load, when you return to the tab, and every five minutes while the tab is visible. It sends read-only Base requests to PublicNode (`base-rpc.publicnode.com`) and tries Nodeflare (`rpc.nodeflare.app`) if the first check fails. Each provider contacted can see your IP address and the public chain data requested.
+The buybacks section checks for finalized VVV transfers from Venice’s buyback Safe to the zero or dead address. Your browser checks on page load, when you return to the tab, and every five minutes while the tab is visible. It sends read-only Base requests to PublicNode (`base-rpc.publicnode.com`) and tries bloXroute (`base.rpc.blxrbdn.com`) if the first check fails. Each provider contacted can see your IP address and the public chain data requested.
 
 A new burn shows its token amount, UTC time and transaction link. If the last UTC close covered by both daily collectors is more than 72 hours old, the browser pauses Base requests until a fresh daily snapshot arrives. The daily ledger supplies the burn-block valuation and reconciled USDC spending. Burn cover and the other daily figures use completed UTC days.
 

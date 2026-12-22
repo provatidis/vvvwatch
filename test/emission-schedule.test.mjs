@@ -39,6 +39,12 @@ test('a cut stays listed until the contract shows its rate, and is marked overdu
   assert.deepEqual(scheduledEmissions(2_000_000, '2027-01-05').steps[0], {date: '2027-01-05', rate: 1_800_000, overdue: true});
   assert.deepEqual(scheduledEmissions(1_700_000, '2027-01-05').steps.map(step => step.rate), [1_500_000, 1_000_000]);
   assert.equal(scheduledEmissions(1_000_000, '2027-03-05'), null);
+  // A per-second rate can annualize to slightly more or less than the announced figure.
+  for (const rate of [1_800_000.0009216, 1_799_999.99997552]) {
+    assert.deepEqual(scheduledEmissions(rate, '2027-01-05').steps, [{date: '2027-02-05', rate: 1_500_000}, {date: '2027-03-05', rate: 1_000_000}]);
+  }
+  assert.equal(scheduledEmissions(1_000_000.0009, '2027-03-05'), null);
+  assert.equal(scheduledEmissions(1_800_001, '2027-01-05').steps[0].overdue, true);
   assert.equal(scheduledEmissions(undefined, end), null);
   assert.equal(scheduledEmissions(2_000_000, null), null);
 });

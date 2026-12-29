@@ -76,7 +76,15 @@
         "2026-12-24": false,
         "2026-12-25": false,
         "2026-12-26": false,
-        "2026-12-27": false
+        "2026-12-27": false,
+        "2026-12-28": {
+          "block": 76560121,
+          "low": true,
+          "days": 0.8914491271630423,
+          "balanceUsdc": 35388.613096,
+          "dailySpendUsdc": 39697.849285714285,
+          "start": "2026-12-22"
+        }
       }
     },
     "trackedSafes": {
@@ -86,8 +94,8 @@
     "pageGaps": {}
   },
   "cursors": {
-    "monthly": "2026-12-27",
-    "rules": "2026-12-27",
+    "monthly": "2026-12-28",
+    "rules": "2026-12-28",
     "evidenceFrom": "2026-11-22"
   },
   "issues": {
@@ -123,6 +131,12 @@
       "title": "Staking exits · Below Watch line",
       "body": "135,362 VVV entered cooldown in 7 days (0.42% of ending stake), versus 426,545 VVV the week before. With 464,611 VVV added, active stake rose 329,249 VVV (1.03%). The largest request (25 Dec) made up 24.9% of exits.\n\nCompleted UTC day: 2026-12-27.\n\nExits exceeded this week’s total in 5 of the previous six weeks.\n\nSeparately, stakers withdrew 473,488 VVV this week. That VVV already left active stake when its cooldown began.\n\nA large request leaves the seven-day total a week later, even if nobody restakes. By then its cooldown is over and that VVV can be withdrawn.\n\nNeither a cooldown request nor a withdrawal proves a sale.\n\nThe bot closes this issue when a fresh reading shows VVV entering cooldown over seven days at 1.5% or less of ending staked supply.\n\n[How to verify](https://github.com/provatidis/vvvwatch#staking-exits)",
       "open": false
+    },
+    "runway-2026-12-28": {
+      "title": "Burn wallet below one day of funding · 2026-12-28",
+      "body": "The [0xe3157fc487c8d17bc4e7dc09c8186df657f682e7](https://basescan.org/address/0xe3157fc487c8d17bc4e7dc09c8186df657f682e7) burn wallet closed at 35,388.613096 USDC, or 0.891449 days at its average spend of 39,697.849286 USDC per day from 2026-12-22 through 2026-12-28 UTC.\n\nThe bot closes this issue once the wallet closes a UTC day with at least one day of funding.\n\n[Closing Base block](https://basescan.org/block/76560121)",
+      "open": true,
+      "once": true
     }
   }
 }

@@ -84,7 +84,8 @@
           "balanceUsdc": 35388.613096,
           "dailySpendUsdc": 39697.849285714285,
           "start": "2026-12-22"
-        }
+        },
+        "2026-12-29": false
       }
     },
     "trackedSafes": {
@@ -94,8 +95,8 @@
     "pageGaps": {}
   },
   "cursors": {
-    "monthly": "2026-12-28",
-    "rules": "2026-12-28",
+    "monthly": "2026-12-29",
+    "rules": "2026-12-29",
     "evidenceFrom": "2026-11-22"
   },
   "issues": {
@@ -135,7 +136,7 @@
     "runway-2026-12-28": {
       "title": "Burn wallet below one day of funding · 2026-12-28",
       "body": "The [0xe3157fc487c8d17bc4e7dc09c8186df657f682e7](https://basescan.org/address/0xe3157fc487c8d17bc4e7dc09c8186df657f682e7) burn wallet closed at 35,388.613096 USDC, or 0.891449 days at its average spend of 39,697.849286 USDC per day from 2026-12-22 through 2026-12-28 UTC.\n\nThe bot closes this issue once the wallet closes a UTC day with at least one day of funding.\n\n[Closing Base block](https://basescan.org/block/76560121)",
-      "open": true,
+      "open": false,
       "once": true
     }
   }

@@ -85,7 +85,8 @@
           "dailySpendUsdc": 39697.849285714285,
           "start": "2026-12-22"
         },
-        "2026-12-29": false
+        "2026-12-29": false,
+        "2026-12-30": false
       }
     },
     "trackedSafes": {
@@ -95,8 +96,8 @@
     "pageGaps": {}
   },
   "cursors": {
-    "monthly": "2026-12-29",
-    "rules": "2026-12-29",
+    "monthly": "2026-12-30",
+    "rules": "2026-12-30",
     "evidenceFrom": "2026-11-22"
   },
   "issues": {

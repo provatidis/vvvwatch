@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T08:54:53.465Z",
-  "lastDay": "2026-12-31",
+  "generatedAt": "2027-01-02T08:29:53.840Z",
+  "lastDay": "2027-01-01",
   "source": {
     "name": "Base mainnet · finalized UTC closing blocks",
     "url": "https://basescan.org/token/0xacfE6019Ed1A7Dc6f7B508C02d1b04ec88cC21bf",
@@ -18,8 +18,8 @@
   },
   "coverage": {
     "firstClosingCheckpoint": "2026-07-17",
-    "verifiedFlowDays": 141,
-    "verifiedAuditDays": 139
+    "verifiedFlowDays": 143,
+    "verifiedAuditDays": 141
   },
   "days": [
     {
@@ -5005,16 +5005,21 @@
         "vvvOwner": "0x321b7ff75154472b18edb199033ff4d116f340ff",
         "diemCooldown": 86400
       },
-      "mintVenice": null,
-      "mintStakers": null,
-      "mintOther": null,
-      "stakedIn": null,
-      "exitsStarted": null,
-      "exitsFinalized": null,
-      "diemMinted": null,
-      "diemBurned": null,
-      "unexpectedMints": null,
-      "flowsVerified": false
+      "mintVenice": 345.23862089767016,
+      "mintStakers": 6501.38111527686,
+      "mintOther": 0,
+      "stakedIn": 40242.679331409825,
+      "exitsStarted": 13700.839120001721,
+      "exitsFinalized": 189594.13756385483,
+      "diemMinted": 68.59546924565247,
+      "diemBurned": 22.936639066880385,
+      "unexpectedMints": [],
+      "flowsVerified": true,
+      "largestExit": 10000,
+      "ruleEvents": [],
+      "externalOutflow": 0,
+      "largeOutflows": [],
+      "auditVerified": true
     },
     {
       "date": "2026-10-01",
@@ -10946,11 +10951,77 @@
       "externalOutflow": 0,
       "auditVerified": true,
       "largestExit": 4888.364486581172
+    },
+    {
+      "date": "2027-01-01",
+      "fromBlock": 77856122,
+      "toBlock": 78288121,
+      "blockHash": "0xa203137fa00f0c95027ff704a66aa2b6321b4bf10940a8aaac225f55f73460da",
+      "dailyMinted": 5479.642313546423,
+      "dailyBurned": 925.3388867542004,
+      "minted": 115473334.20630078,
+      "staked": 32615243.94542334,
+      "locked": 8915157.701972822,
+      "inStaking": 33535804.426003043,
+      "diemSupply": 37682.35797261294,
+      "diemStaked": 27240.164673851268,
+      "veniceVvv": 20657095.896121077,
+      "veniceSvvv": 1197748.4524717736,
+      "veniceDiem": 0,
+      "buybackVvv": 15519.468543410874,
+      "burnWalletUsdc": 96301.953196,
+      "burned": 34046550.31939675,
+      "effective": 81426783.88690403,
+      "veniceCooldown": 0,
+      "mintRate": 499.97578654034714,
+      "raw": {
+        "minted": "115473334206300780567348044",
+        "staked": "32615243945423337856424192",
+        "locked": "8915157701972821584881396",
+        "inStaking": "33535804426003043955626116",
+        "diemSupply": "37682357972612940964489",
+        "diemStaked": "27240164673851269292983",
+        "veniceVvv": "20657095896121079017288762",
+        "veniceSvvv": "1197748452471773532538124",
+        "veniceDiem": "0",
+        "buybackVvv": "15519468543410873468771",
+        "burnWalletUsdc": "96301953196",
+        "burned": "34046550319396751208697346",
+        "effective": "81426783886904029358650698",
+        "veniceCooldown": "0",
+        "dailyMinted": "5479642313546423129201",
+        "dailyBurned": "925338886754200407052"
+      },
+      "parameters": {
+        "emissionRatePerYear": 2000000,
+        "venicePct": 0,
+        "venicePctLocked": 0.2,
+        "cooldown": 604800,
+        "treasury": "0x2d8cb8dc596dad0e1e34e2042e7ae6df93b11524",
+        "stakingOwner": "0x2d8cb8dc596dad0e1e34e2042e7ae6df93b11524",
+        "vvvOwner": "0x321b7ff75154472b18edb199033ff4d116f340ff",
+        "diemCooldown": 86400
+      },
+      "mintVenice": 294.3135930435889,
+      "mintStakers": 5185.328720502835,
+      "mintOther": 0,
+      "stakedIn": 276715.1614909983,
+      "exitsStarted": 65307.82377006575,
+      "exitsFinalized": 39043.685480400854,
+      "diemMinted": 532.2658392468293,
+      "diemBurned": 288.05897986937,
+      "unexpectedMints": [],
+      "flowsVerified": true,
+      "ruleEvents": [],
+      "largeOutflows": [],
+      "externalOutflow": 0,
+      "auditVerified": true,
+      "largestExit": 33698.0901215559
     }
   ],
   "rules": {
-    "asOf": "2026-12-31",
-    "block": 77856121,
+    "asOf": "2027-01-01",
+    "block": 78288121,
     "values": {
       "emissionRatePerYear": 2000000,
       "venicePct": 0,
@@ -12260,5 +12331,5 @@
       "sourceUrl": "https://x.com/VeniceAI/status/2130709373551038904"
     }
   ],
-  "repairCursor": "2026-09-29"
+  "repairCursor": "2026-09-30"
 }
